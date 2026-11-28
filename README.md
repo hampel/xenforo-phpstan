@@ -254,10 +254,13 @@ parameters:
 `vendor/bin/phpstan analyse -c phpstan.floor.neon` is then the floor check, and the plain run
 analyses the tests. It inherits the level as well as the paths, so it is a second full analysis
 of the shipped code, not a syntax check; `level: 0` in the floor file makes it the syntax check
-alone, because a parse error is reported at every level. An add-on whose release build already
-lints on the floor PHP may decide that is enough and leave `phpVersion` out. PHPStan's own floor
-is `70100`, so an add-on that supports XenForo 2.2's PHP 7.0 holds at 7.1, which is as low as the
-setting goes.
+alone, because a parse error is reported at every level. It inherits `ignoreErrors` too: an
+ignore whose `path` names one file under `tests` is silent there, but one with a pattern for a
+path, or with no path, has nothing left to match and is reported as unmatched, which
+`reportUnmatchedIgnoredErrors: false` in the floor file answers. An add-on whose release build
+already lints on the floor PHP may decide that is enough and leave `phpVersion` out. PHPStan's
+own floor is `70100`, so an add-on that supports XenForo 2.2's PHP 7.0 holds at 7.1, which is as
+low as the setting goes.
 
 **With no `phpVersion` set, PHPStan analyses for the PHP it runs on, so upgrading that PHP can
 move an add-on's count with no change to the add-on or to this package.** PHP 8.5 deprecates
@@ -616,7 +619,10 @@ code, and `assertIsString()` and its siblings narrow one in a test; the list abo
 exactly these reports, the last six from one add-on. Before reading a residual as XenForo's,
 `\PHPStan\dumpType()` on the value says whose type is missing. One residual that is neither:
 Symfony Console's `getOption()` and `getArgument()` return `mixed` by Symfony's own declaration,
-so a CLI command narrows them itself.
+so a CLI command narrows them itself. Another is a view's parameters: a listener or a controller
+extension reading `$reply->getParams()` gets an array whose values are whatever a template was
+handed, `mixed` by nature and typed by no stub, so each one is narrowed where it is read, with
+`is_numeric()` or an `instanceof` in front of its use.
 
 A custom BB code callback is a method of the add-on's own, so its parameters are the add-on's to
 declare, and XenForo's documented signature is wider than what arrives. The renderer parameter is

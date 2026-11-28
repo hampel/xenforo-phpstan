@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- README: a floor config inherits `ignoreErrors` as well, and which inherited ignores are then
+  reported as unmatched; a view's parameters as a residual above level 8
+
 ## 0.11.7 (2026-11-27)
 
 - `Structure`'s `$getters`, `$defaultWith`, `$options`, `$behaviors`, `$columnAliases` and
