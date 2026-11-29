@@ -158,6 +158,8 @@ final class AnalysisTest extends TestCase
             'Typed.php:698 Parameter #1 $value of method Acme\Demo\Pub\Controller\Typed::takesReply() expects XF\Mvc\Reply\AbstractReply, mixed given.',
             // A finder asked for by an entity's class is that entity's, so no row is still null.
             'Typed.php:720 Parameter #1 $value of method Acme\Demo\Pub\Controller\Typed::takesNode() expects XF\Entity\Node, XF\Entity\Node|null given.',
+            // get() by a name the entity does not declare is left undeclared.
+            'Typed.php:753 Parameter #1 $value of method Acme\Demo\Pub\Controller\Typed::takesString() expects string, mixed given.',
         ], $messages);
     }
 

@@ -740,6 +740,19 @@ class Typed extends AbstractController
         }
     }
 
+    public function entityGet(\XF\Entity\User $user): void
+    {
+        // get() is what __get() calls, so a column or relation read through it is the property's
+        // type, one a class extension adds included.
+        $this->takesString($user->get('username'));
+        $this->takesUserOptionOrNull($user->get('Option'));
+        $this->takesString($user->get('acme_demo_note'));
+        $this->takesInt($user->get('acme_other_count'));
+
+        // A name the entity does not declare stays as XenForo left it.
+        $this->takesString($user->get('nope'));   // ERROR: mixed, no such property
+    }
+
     private function takesFormAction(\XF\Mvc\FormAction $value): void
     {
     }

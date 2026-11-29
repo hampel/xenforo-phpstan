@@ -19,10 +19,15 @@ use PHPStan\Type\TypeCombinator;
  * declared nullability; getRelationOrDefault() creates the default, so null is removed. A name
  * the receiver does not declare, or a crate's mixed, answers null and the call stays undeclared:
  * returning Entity instead made every column read on the result a report from level 2.
+ *
+ * get('username') is answered the same way and for the same reason: Entity::__get() is
+ * `return $this->get($key)`, so the call is the property read by another spelling, and the
+ * receiver's `@property` line for the name is its type, a column or relation an extension adds
+ * included.
  */
 final class RelationReturnTypeExtension implements DynamicMethodReturnTypeExtension
 {
-    private const METHODS = ['getRelation' => true, 'getRelationOrDefault' => false];
+    private const METHODS = ['get' => true, 'getRelation' => true, 'getRelationOrDefault' => false];
 
     /**
      * @param  class-string  $className  the entity base class, from extension.neon

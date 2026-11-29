@@ -620,6 +620,11 @@ extension offers them there. `getRelation()` keeps the declared nullability;
 `getRelationOrDefault()` creates the default, so the result is the entity itself. A name the
 receiver does not declare leaves the call as XenForo left it.
 
+`$user->get('username')` is typed the same way, from the `@property` line for the name, because
+`Entity::__get()` is that call: it is `$user->username` by another spelling, getter included. A
+name with the trailing underscore that bypasses a getter is typed only where the entity declares
+it, and a name held in a variable is not typed at all.
+
 ### Controller actions
 
 Every controller action returns a reply, since the dispatcher rejects anything else, and XenForo

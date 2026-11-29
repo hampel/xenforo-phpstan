@@ -7,6 +7,11 @@ abstract class Entity
     // As XenForo declares them: every column and relation is answered by magic.
     public function __get($key)
     {
+        return $this->get($key);
+    }
+
+    public function get($key)
+    {
         return null;
     }
 
