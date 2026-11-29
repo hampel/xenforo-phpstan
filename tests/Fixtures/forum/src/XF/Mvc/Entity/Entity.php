@@ -2,7 +2,7 @@
 
 namespace XF\Mvc\Entity;
 
-abstract class Entity
+abstract class Entity implements \ArrayAccess
 {
     // As XenForo declares them: every column and relation is answered by magic.
     public function __get($key)
@@ -13,6 +13,33 @@ abstract class Entity
     public function get($key)
     {
         return null;
+    }
+
+    #[\ReturnTypeWillChange]
+    public function offsetGet($key)
+    {
+        return $this->get($key);
+    }
+
+    public function getValue($key)
+    {
+        return null;
+    }
+
+    #[\ReturnTypeWillChange]
+    public function offsetSet($key, $value)
+    {
+    }
+
+    #[\ReturnTypeWillChange]
+    public function offsetExists($key)
+    {
+        return true;
+    }
+
+    #[\ReturnTypeWillChange]
+    public function offsetUnset($key)
+    {
     }
 
     public function __set($key, $value)

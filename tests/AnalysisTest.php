@@ -160,6 +160,8 @@ final class AnalysisTest extends TestCase
             'Typed.php:720 Parameter #1 $value of method Acme\Demo\Pub\Controller\Typed::takesNode() expects XF\Entity\Node, XF\Entity\Node|null given.',
             // get() by a name the entity does not declare is left undeclared.
             'Typed.php:753 Parameter #1 $value of method Acme\Demo\Pub\Controller\Typed::takesString() expects string, mixed given.',
+            // An array read is get(), so it answers with the getter's type, not the raw column's.
+            'Typed.php:766 Parameter #1 $value of method Acme\Demo\Pub\Controller\Typed::takesString() expects string, string|XF\Phrase given.',
         ], $messages);
     }
 

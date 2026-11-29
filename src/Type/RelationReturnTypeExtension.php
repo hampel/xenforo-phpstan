@@ -23,11 +23,16 @@ use PHPStan\Type\TypeCombinator;
  * get('username') is answered the same way and for the same reason: Entity::__get() is
  * `return $this->get($key)`, so the call is the property read by another spelling, and the
  * receiver's `@property` line for the name is its type, a column or relation an extension adds
- * included.
+ * included. offsetGet() is the same one line, so `$user['username']` is answered too.
+ *
+ * getValue('username') reads the column past any getter. XenForo's own property generator
+ * declares a column that has a getter twice, the raw value as `$username_` and the getter's as
+ * `$username`, so the underscored line is the type where the entity declares one and the plain
+ * line where it does not.
  */
 final class RelationReturnTypeExtension implements DynamicMethodReturnTypeExtension
 {
-    private const METHODS = ['get' => true, 'getRelation' => true, 'getRelationOrDefault' => false];
+    private const METHODS = ['get' => true, 'offsetGet' => true, 'getValue' => true, 'getRelation' => true, 'getRelationOrDefault' => false];
 
     /**
      * @param  class-string  $className  the entity base class, from extension.neon
@@ -64,11 +69,16 @@ final class RelationReturnTypeExtension implements DynamicMethodReturnTypeExtens
         $nullable = self::METHODS[$methodReflection->getName()];
         $types = [];
         foreach ($names as $name) {
-            if (! $receiver->hasProperty($name->getValue())->yes()) {
+            $property = $name->getValue();
+            if ($methodReflection->getName() === 'getValue' && $receiver->hasProperty($property . '_')->yes()) {
+                $property .= '_';
+            }
+
+            if (! $receiver->hasProperty($property)->yes()) {
                 return null;
             }
 
-            $type = $receiver->getProperty($name->getValue(), $scope)->getReadableType();
+            $type = $receiver->getProperty($property, $scope)->getReadableType();
             if ($type->isSuperTypeOf(new MixedType())->yes()) {
                 // A crate answers mixed for any name; that is no better than undeclared.
                 return null;

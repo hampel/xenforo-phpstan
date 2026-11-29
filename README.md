@@ -623,7 +623,15 @@ receiver does not declare leaves the call as XenForo left it.
 `$user->get('username')` is typed the same way, from the `@property` line for the name, because
 `Entity::__get()` is that call: it is `$user->username` by another spelling, getter included. A
 name with the trailing underscore that bypasses a getter is typed only where the entity declares
-it, and a name held in a variable is not typed at all.
+it, and a name held in a variable is not typed at all. `$user['username']` is the same call
+again and is typed with it.
+
+`$user->getValue('username')` reads the column past any getter. For a column that has one,
+XenForo's `xf-dev:entity-class-properties` writes two lines, `@property string $content_title_`
+for the stored value and `$content_title` for the getter's, so `getValue()` is typed from the
+underscored line where the entity declares it and from the plain line where it does not. **An
+entity whose docblock was written by hand, with a getter over a column and no underscored
+line, is typed as the getter there**; regenerate the docblock or add the line.
 
 ### Controller actions
 

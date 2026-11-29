@@ -751,6 +751,19 @@ class Typed extends AbstractController
 
         // A name the entity does not declare stays as XenForo left it.
         $this->takesString($user->get('nope'));   // ERROR: mixed, no such property
+
+        // An array read is the same call.
+        $this->takesString($user['username']);
+        $this->takesUserOptionOrNull($user['Option']);
+        $this->takesString($user->offsetGet('acme_demo_note'));
+
+        // getValue() reads the column past its getter: the underscored line XenForo writes for
+        // the raw value where there is one, the plain line where there is not.
+        $this->takesString($user->getValue('username'));
+        $this->takesString($user->getValue('custom_title'));
+        $this->takesStringOrPhrase($user->get('custom_title'));
+        $this->takesString($user->get('custom_title_'));
+        $this->takesString($user['custom_title']);   // ERROR: the getter may answer a phrase
     }
 
     private function takesFormAction(\XF\Mvc\FormAction $value): void

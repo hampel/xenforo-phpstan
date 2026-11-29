@@ -5,6 +5,8 @@ namespace XF\Entity;
 /**
  * @property int|null $user_id
  * @property string $username
+ * @property string $custom_title_
+ * @property-read string|\XF\Phrase $custom_title
  * @property-read UserOption|null $Option
  */
 class User extends \XF\Mvc\Entity\Entity

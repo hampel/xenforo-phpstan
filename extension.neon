@@ -202,7 +202,8 @@ services:
 
     # A relation by name: getRelation('Auth') and getRelationOrDefault('Auth') typed from the
     # receiver's own @property-read for that name, which every entity and extension declares.
-    # get('username') likewise, from the @property line: it is what __get() calls.
+    # get('username') and $user['username'] likewise, from the @property line: both are what
+    # __get() calls. getValue() prefers the underscored line XenForo writes for a raw column.
     -
         class: Hampel\XenForo\PHPStan\Type\RelationReturnTypeExtension
         tags: [phpstan.broker.dynamicMethodReturnTypeExtension]

@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- An array read of an entity, `$entity['column']`, is typed as `get()` has been since 0.11.11:
+  `offsetGet()` is the same call
+- `$entity->getValue('column')` is typed from the entity's `@property` line: the underscored
+  one XenForo writes for the stored value of a column that has a getter, the plain one
+  otherwise
+
 ## 0.11.11 (2026-11-29)
 
 - `$entity->get('column')` is typed from the entity's `@property` line for that name, as a
