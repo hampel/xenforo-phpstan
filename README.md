@@ -464,6 +464,13 @@ classes. It is not safe for a renamed core class while the add-on supports 2.2:
 `\XF\Repository\UserRepository::class` is a string whatever is installed, and on 2.2 the class it
 names does not exist.
 
+One class name XenForo's annotation cannot describe is an entity's given to a finder shortcut.
+XenForo 2.3 accepts `$this->finder(Widget::class)` and hands back that entity's finder, where the
+annotation asks for the class of a finder, so the result was a bare `Finder` yielding plain
+entities, and within the add-on that extends the entity it was typed as the entity itself. It is
+typed as the identifier form is: the entity's finder class where it has one, and the generic
+`Finder` of that entity where it has none, so `fetch()` and a `foreach` yield the entity.
+
 `$app->container()` with no key is the container itself, `XF\Container`. XenForo documents the
 method as `Container|mixed`, which PHPStan reads as `mixed` on both paths, so an add-on that
 reaches the container to register or read an entry called every method on it undefined. A read

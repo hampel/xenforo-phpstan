@@ -707,6 +707,22 @@ class Typed extends AbstractController
         $this->takesString($templater->formSelectRow([], [], []));
     }
 
+    public function findersByEntityClass(): void
+    {
+        // XenForo 2.3 hands back a finder for an entity's class name as it does for the
+        // identifier, which its class-string of a finder cannot say: the entity's own finder
+        // where it has one, even within the add-on that extends the entity.
+        $this->takesBool($this->finder(\XF\Entity\User::class)->isValidUser());
+        $this->takesUsers($this->finder(\XF\Entity\User::class)->fetch());
+        $this->takesBool($this->app()->finder(\XF\Entity\User::class)->isValidUser());
+
+        // An entity with no finder class gets the generic finder of that entity.
+        $this->takesNode($this->finder(\XF\Entity\Node::class)->where('node_id', 1)->fetchOne());   // ERROR: no row is null
+        foreach ($this->finder(\XF\Entity\Node::class) as $node) {
+            $this->takesNode($node);
+        }
+    }
+
     private function takesFormAction(\XF\Mvc\FormAction $value): void
     {
     }

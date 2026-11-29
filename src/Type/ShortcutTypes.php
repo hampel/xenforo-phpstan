@@ -6,6 +6,7 @@ namespace Hampel\XenForo\PHPStan\Type;
 
 use Hampel\XenForo\PHPStan\Classes;
 use PHPStan\Reflection\ReflectionProvider;
+use PHPStan\Type\Generic\GenericObjectType;
 use PHPStan\Type\ObjectType;
 use PHPStan\Type\Type;
 use PHPStan\Type\TypeCombinator;
@@ -20,7 +21,8 @@ final class ShortcutTypes
      * Every method this package types, by the class that declares it. XenForo 2.3 annotates
      * each with @template T and class-string<T>, which the short identifier defeats - so only
      * the identifier form is answered here, and a class-string argument is left to XenForo's
-     * own annotation, except that the add-on's own extension is returned for either form.
+     * own annotation, except that the add-on's own extension is returned for either form and a
+     * finder may be asked for by its entity's class.
      * [kind, nullable]: find() and findOne() answer null for no row.
      *
      * @var array<string, array<string, array{string, bool}>>
@@ -121,7 +123,18 @@ final class ShortcutTypes
             if ($class === null) {
                 // A class name rather than the identifier, as `::class` gives. XenForo's own
                 // class-string annotation types it, and that answer stands except where it is
-                // wrong: within the add-on whose extension of the class comes back at runtime.
+                // wrong: within the add-on whose extension of the class comes back at runtime,
+                // and for a finder asked for by its entity's class, which the annotation's
+                // class-string of a finder cannot describe.
+                if ($kind === Shortcut::FINDER) {
+                    $finder = $this->finderOfEntity(ltrim($string->getValue(), '\\'), $file);
+                    if ($finder !== null) {
+                        $types[] = $finder;
+
+                        continue;
+                    }
+                }
+
                 $own = $this->ownExtensionOf(ltrim($string->getValue(), '\\'), $file);
                 if ($own === null) {
                     return null;
@@ -143,6 +156,28 @@ final class ShortcutTypes
         $type = TypeCombinator::union(...$types);
 
         return $nullable ? TypeCombinator::addNull($type) : $type;
+    }
+
+    /**
+     * The finder for an entity named by its class, as Manager::getFinder() resolves one: the
+     * entity's own finder class, by the name the identifier form would give and as the
+     * analysing add-on extends it, or the generic finder of that entity where it has none.
+     * Null for a name that is not a known entity's, which is then typed as any other class name.
+     */
+    private function finderOfEntity(string $class, string $file): ?Type
+    {
+        $finder = Shortcut::finderForEntityClass($class);
+        if ($finder === null || ! $this->reflectionProvider->hasClass($class)) {
+            return null;
+        }
+
+        foreach ([$finder, $this->classes->resolveAlias($finder)] as $candidate) {
+            if ($this->reflectionProvider->hasClass($candidate)) {
+                return new ObjectType($this->ownExtensionOf($candidate, $file) ?? $candidate);
+            }
+        }
+
+        return new GenericObjectType(self::GENERIC_FINDER, [new ObjectType($class)]);
     }
 
     /**

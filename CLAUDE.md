@@ -121,6 +121,11 @@ tests/Fixtures/forum/   the stand-in XenForo install
   and `Classes::extensionOwnedBy()` matches the analysed file against it, tests included. A
   `::class` argument takes the same check, because XenForo's own annotation would otherwise name
   the core class and lose the override; everywhere else it is left to that annotation.
+  The one other `::class` case answered is an entity's name given to a finder shortcut, which
+  `Manager::getFinder()` maps to the entity's finder and the annotation's class-string of a
+  finder cannot describe; before 0.11.9 the ownership check ran on it first and typed the
+  finder call as the add-on's entity extension. `Shortcut::finderForEntityClass()` is that
+  mapping, and it runs ahead of the ownership check for the finder kind only.
 - **`ShortcutTypes::typeFor()` is a dependency of another package, so its signature is a
   contract.** `hampel/xenforo-test-framework` (from its 5.36.0) ships a return type extension
   for its `makeEntity()` and `createEntity()` helpers that injects the `ShortcutTypes` service as

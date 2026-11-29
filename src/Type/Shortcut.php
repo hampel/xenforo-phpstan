@@ -53,6 +53,24 @@ final class Shortcut
     private const PLUGIN_WITH_APP = '%s\%s\ControllerPlugin\%s';
 
     /**
+     * The finder class Manager::getFinder() looks for when it is given an entity's class name
+     * instead of an identifier, as XenForo 2.3 allows: the name is read back through the entity
+     * formatter and out through the finder's. Null for a name that is not an entity's.
+     */
+    public static function finderForEntityClass(string $class): ?string
+    {
+        if (str_contains($class, ':') || ! str_contains($class, '\\Entity\\')) {
+            return null;
+        }
+
+        if (preg_match('#^\\\\?([A-Za-z0-9_\\\\]+)\\\\Entity\\\\([A-Za-z0-9_\\\\]+)$#', $class, $matches) !== 1) {
+            return null;
+        }
+
+        return sprintf(self::FORMATTERS[self::FINDER], $matches[1], $matches[2]);
+    }
+
+    /**
      * The class an identifier names for a shortcut of this kind, or null for an argument that is
      * not the short form.
      */

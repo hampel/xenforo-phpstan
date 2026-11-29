@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.11.9 (2026-11-29)
+
+- A finder shortcut given an entity's class name, which XenForo 2.3 accepts, returns that
+  entity's finder: its finder class where it has one, the generic `Finder` of that entity where
+  it has none. It was a bare `Finder` yielding plain entities, and **within the add-on that
+  extends the entity it was typed as the entity extension**, so every finder method on it was
+  reported as undefined; that part was a defect of the own-extension rule since 0.2.2
+
 ## 0.11.8 (2026-11-29)
 
 - An undeclared `action*` method of one of XenForo's own controller plugins returns a reply, as a

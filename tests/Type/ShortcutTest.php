@@ -33,4 +33,20 @@ final class ShortcutTest extends TestCase
     {
         $this->assertSame($class, Shortcut::classFor($identifier, $kind));
     }
+
+    /** @return iterable<string, array{string, ?string}> */
+    public static function entityClasses(): iterable
+    {
+        yield 'a core entity' => ['XF\Entity\User', 'XF\Finder\User'];
+        yield 'with a leading slash' => ['\XF\Entity\User', 'XF\Finder\User'];
+        yield 'an add-on entity with a nested name' => ['Acme\Demo\Entity\Widget\Part', 'Acme\Demo\Finder\Widget\Part'];
+        yield 'a finder class is not an entity' => ['XF\Finder\UserFinder', null];
+        yield 'an identifier is not a class name' => ['XF:User', null];
+    }
+
+    #[DataProvider('entityClasses')]
+    public function testAnEntityClassNamesItsFinderAsGetFinderDoes(string $class, ?string $finder): void
+    {
+        self::assertSame($finder, Shortcut::finderForEntityClass($class));
+    }
 }

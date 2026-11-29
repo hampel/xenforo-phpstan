@@ -156,6 +156,8 @@ final class AnalysisTest extends TestCase
             'Typed.php:547 Parameter #1 $value of method Acme\Demo\Pub\Controller\Typed::takesInt() expects int, mixed given.',
             // An add-on's own controller plugin action is not typed as a core plugin's is.
             'Typed.php:698 Parameter #1 $value of method Acme\Demo\Pub\Controller\Typed::takesReply() expects XF\Mvc\Reply\AbstractReply, mixed given.',
+            // A finder asked for by an entity's class is that entity's, so no row is still null.
+            'Typed.php:720 Parameter #1 $value of method Acme\Demo\Pub\Controller\Typed::takesNode() expects XF\Entity\Node, XF\Entity\Node|null given.',
         ], $messages);
     }
 
