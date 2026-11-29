@@ -24,6 +24,16 @@ class Finder implements \IteratorAggregate
         return $this;
     }
 
+    public function columnSqlName($column, $markFundamental = true)
+    {
+        return '`xf_table`.`' . $column . '`';
+    }
+
+    public function quote($value, $type = null)
+    {
+        return "'" . $value . "'";
+    }
+
     public function with($name, $mustExist = false)
     {
         return $this;

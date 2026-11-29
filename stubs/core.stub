@@ -530,6 +530,9 @@ namespace XF\Mvc\Entity {
 
     class Structure
     {
+        /** @var string */
+        public $table;
+
         /** @var array<string, array<string, mixed>> */
         public $columns = [];
 
@@ -724,6 +727,26 @@ namespace XF\Mvc\Entity {
          * @return static
          */
         public function whereImpossible() {}
+
+        /**
+         * The table and column, each in backticks.
+         *
+         * @param mixed $column
+         * @param mixed $markFundamental
+         *
+         * @return string
+         */
+        public function columnSqlName($column, $markFundamental = true) {}
+
+        /**
+         * The adapter's quote(), which is a string for a scalar and for an array alike.
+         *
+         * @param mixed $value
+         * @param mixed $type
+         *
+         * @return string
+         */
+        public function quote($value, $type = null) {}
 
         /**
          * @param array<mixed> $options
@@ -1725,6 +1748,17 @@ namespace XF\Util {
          * @return string|false
          */
         public static function convertIpBinaryToString($ip, $shorten = true) {}
+
+        /**
+         * Corrected: XenForo documents `array|bool` and lists the keys in prose. No path returns
+         * true, and the one array has these six; `cidr` is the digits of a written range, or an
+         * integer where the method worked it out.
+         *
+         * @param string $ip
+         *
+         * @return array{printable: string, binary: string, cidr: int|numeric-string, isRange: bool, startRange: string, endRange: string}|false
+         */
+        public static function parseIpRangeString($ip) {}
     }
 
     class File

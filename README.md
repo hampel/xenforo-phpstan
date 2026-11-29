@@ -90,6 +90,9 @@ includes:
 parameters:
     level: 2
 
+    # The add-on's own result cache; without it every add-on on the machine shares one.
+    tmpDir: .phpstan.cache
+
     paths:
         - .
 
@@ -108,6 +111,22 @@ parameters:
 The `(?)` marks a path optional. PHPStan refuses to start when an excluded path does not exist, and
 an add-on that extends nothing has no `_output/`, one that has never been built has no
 `_releases/`.
+
+**`tmpDir` gives the add-on a result cache of its own.** PHPStan's default is one directory under
+the system's temporary directory, so every add-on analysed on the machine reads and writes the
+same cache: analysing a second add-on discards the first one's, and each run after a switch
+starts cold; two runs at once write one file. The path is relative to the configuration file.
+Being a dot directory it is already left out of the scan, and it wants two more lines of the
+add-on's own, since it is neither source nor part of a release: `/.phpstan.cache/` in
+`.gitignore`, and its removal in `build.json`, as for PHPUnit's cache if the add-on has one:
+
+```json
+{
+    "exec": [
+        "rm -rf _build/upload/src/addons/{addon_id}/.phpstan.cache"
+    ]
+}
+```
 
 If the add-on uses [phpstan/extension-installer](https://github.com/phpstan/extension-installer),
 the `includes` line is not needed.
@@ -510,7 +529,7 @@ and its two alias maps, `Controller::formAction()`, the account controller's
 `accountDetailsSaveProcess()` and `preferencesSaveProcess()`, `Request::getIp()`, the templater's
 `callMacro()` and `callAdsMacro()` and the form helpers it leaves undeclared, `formRow()`,
 `formTextBoxRow()`, `formSelectRow()` and the rest, which an option renderer returns, a spam
-provider's `$app`, and
+provider's `$app`, the finder's `columnSqlName()` and `quote()`, `Structure`'s `$table`, and
 `UserRepository::getUsersByNames()`, documented as a bare collection.
 Below level 7 that costs nothing; at level 7 and above each result is `mixed`, and everything it
 is passed to is reported. `stubs/core.stub` restates them with the type the method body returns,
@@ -551,7 +570,8 @@ returns an `AbstractTransport`, the only type the mailer accepts back; and `XF::
 documented `@var string` and `@var int` in one block meant for it and `$versionId` together,
 which reads as neither, so the stub gives each its own; and `Util\Ip`'s deprecated
 `convertIpStringToBinary()` and `convertIpBinaryToString()`, documented `bool|string` where no
-path returns true. Each is held
+path returns true, and its `parseIpRangeString()`, documented `array|bool` with the keys in
+prose, where the result is false or one array of six known keys. Each is held
 by a fixture class carrying XenForo's docblock, and every one is reported against the previous
 stub. The finder's fluent methods are declared as returning `static`, so a chain keeps the entity type the finder was created with, which XenForo's
 own `@return Finder` on `order()` lost; the schema `Column`'s setters are declared the same way.

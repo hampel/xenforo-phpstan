@@ -103,6 +103,9 @@ includes:
 parameters:
     level: 2
 
+    # The add-on's own result cache; without it every add-on on the machine shares one.
+    tmpDir: .phpstan.cache
+
     paths:
         - .
 
@@ -119,6 +122,8 @@ parameters:
 [/CODE]
 
 The [ICODE](?)[/ICODE] marks a path optional. PHPStan refuses to start when an excluded path does not exist, and an add-on that extends nothing has no [ICODE]_output/[/ICODE], one that has never been built has no [ICODE]_releases/[/ICODE]. If you use [ICODE]phpstan/extension-installer[/ICODE], the [ICODE]includes[/ICODE] block is not needed.
+
+[ICODE]tmpDir[/ICODE] keeps this add-on's result cache beside it. PHPStan's default is one directory for the whole machine, so analysing a second add-on throws away the first one's cache. Add [ICODE]/.phpstan.cache/[/ICODE] to the add-on's [ICODE].gitignore[/ICODE], and remove the directory in [ICODE]build.json[/ICODE] so it stays out of a release.
 
 Everything in this file is the add-on's own: its paths, its level, the directories of its that are not source. Everything that is XenForo's is in the fragment.
 

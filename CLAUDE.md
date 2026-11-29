@@ -217,6 +217,13 @@ tests/Fixtures/forum/   the stand-in XenForo install
   not depend on data; `num` is `float|int` because the body does `strval($value) + 0`. The
   mapping was read from 2.3.13 and the names are XenForo's constants; an unknown name answers
   null rather than guessing, since the filterer throws on one.
+- **The template sets `tmpDir`, not the fragment.** PHPStan's default result cache is one
+  directory per machine, so add-ons analysed in turn discard each other's and concurrent runs
+  write one file; an adopter reported it on 2026-11-29 with an unserialize failure whose cause
+  was never proved. A relative `tmpDir` in the add-on's own file resolves beside that file,
+  measured on a copy of the fixture, where the second run restored the cache and nothing under
+  it was analysed: the dot-directory exclusion already covers it. The fragment was not tried as
+  the place for it; the directory is the add-on's to ignore and to strip from a build.
 - **A stale generated set is refused, not tolerated.** It fails as a flood of undefined-method
   errors naming renamed classes, which reads as the add-on being broken. `Classes` compares the
   recorded `versionId` with the forum's `src/XF.php` on first use and throws with the command to

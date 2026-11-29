@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.11.10 (2026-11-29)
+
+- The finder's `columnSqlName()` and `quote()` return a string and `Structure::$table` is one, so
+  a condition written as SQL by hand is no longer `mixed` at level 10
+- `Util\Ip::parseIpRangeString()` is corrected from the documented `array|bool` to false or the
+  one array it builds, with its six keys typed, so a check for false leaves a shape whose
+  `printable`, `startRange` and the rest can be read
+- README: the configuration template sets `tmpDir: .phpstan.cache`. Without it every add-on on a
+  machine shares PHPStan's one default result cache, so each run after switching add-ons is cold
+  and two runs at once write the same file. **An adopter adds the line itself**, with the
+  `.gitignore` entry and the `build.json` removal the README shows; the tutorial's template
+  carries the same line
+
 ## 0.11.9 (2026-11-29)
 
 - A finder shortcut given an entity's class name, which XenForo 2.3 accepts, returns that

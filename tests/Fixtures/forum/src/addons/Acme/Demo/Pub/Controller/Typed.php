@@ -723,6 +723,23 @@ class Typed extends AbstractController
         }
     }
 
+    public function finderSqlAndRanges(\XF\Mvc\Entity\Structure $structure): void
+    {
+        // A finder's SQL fragments, for a condition written by hand, and the entity's table.
+        $finder = $this->finder('XF:User');
+        $this->takesString($finder->columnSqlName('username'));
+        $this->takesString($finder->quote('value'));
+        $this->takesString($structure->table);
+
+        // A parsed range, documented array|bool: false or the one six-key array.
+        $range = \XF\Util\Ip::parseIpRangeString('192.168.*');
+        if ($range !== false) {
+            $this->takesString($range['printable']);
+            $this->takesString($range['startRange']);
+            $this->takesBool($range['isRange']);
+        }
+    }
+
     private function takesFormAction(\XF\Mvc\FormAction $value): void
     {
     }

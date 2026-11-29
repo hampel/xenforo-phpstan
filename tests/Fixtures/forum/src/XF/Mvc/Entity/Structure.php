@@ -4,6 +4,8 @@ namespace XF\Mvc\Entity;
 
 class Structure
 {
+    public $table;
+
     public $columns = [];
 
     public $relations = [];
