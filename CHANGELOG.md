@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.11.12 (2026-11-30)
 
 - An array read of an entity, `$entity['column']`, is typed as `get()` has been since 0.11.11:
   `offsetGet()` is the same call
