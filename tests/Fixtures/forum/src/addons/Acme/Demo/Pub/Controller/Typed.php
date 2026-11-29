@@ -763,7 +763,29 @@ class Typed extends AbstractController
         $this->takesString($user->getValue('custom_title'));
         $this->takesStringOrPhrase($user->get('custom_title'));
         $this->takesString($user->get('custom_title_'));
-        $this->takesString($user['custom_title']);   // ERROR: the getter may answer a phrase
+        $this->takesInt($user['custom_title']);   // ERROR: the getter's type, a string or a phrase
+    }
+
+    /**
+     * A class name held in a column or a variable is a string, and extendClass() is where it
+     * goes; XenForo documents the parameter as a class-string.
+     */
+    public function extendingAClassByName(User $user, string $class): void
+    {
+        \XF::extendClass($class);
+        \XF::extendClass($user['username']);
+        $this->app()->extendClass($user->get('username'));
+    }
+
+    /**
+     * error() and noPermission() take what XenForo documents, a string or anything Stringable,
+     * under a phpVersion floor below 8.0 as well, where PHPStan does not know the interface.
+     */
+    public function errorsAndPhrases(\XF\Phrase $phrase): void
+    {
+        $this->error($phrase);
+        $this->error([$phrase, 'second']);
+        $this->noPermission($phrase);
     }
 
     private function takesFormAction(\XF\Mvc\FormAction $value): void

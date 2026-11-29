@@ -19,6 +19,12 @@
 
 namespace {
 
+    /**
+     * Declared so that a parameter below may name it under a `phpVersion` floor below 8.0,
+     * where PHPStan does not know the interface and reports the stub itself.
+     */
+    interface Stringable {}
+
     class XF
     {
         /**

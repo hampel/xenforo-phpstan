@@ -95,6 +95,24 @@ class App implements \ArrayAccess
     }
 
     /**
+     * As XenForo documents it: the class to extend is a class-string, which a name read from a
+     * column or held in a variable is not.
+     *
+     * @template TBase
+     * @template TFakeBase
+     * @template TSubclass of TBase
+     *
+     * @param class-string<TBase>          $class
+     * @param class-string<TFakeBase>|null $fakeBaseClass
+     *
+     * @return class-string<TSubclass>
+     */
+    public function extendClass($class, $fakeBaseClass = null)
+    {
+        return $class;
+    }
+
+    /**
      * As XenForo documents it, which PHPStan reads as mixed on both paths.
      *
      * @param string|null $key

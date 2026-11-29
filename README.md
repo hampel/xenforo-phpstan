@@ -471,6 +471,9 @@ helpers, validators, criteria and notifiers, and a controller's `assertRecordExi
 and the argument itself is no longer reported against the `class-string` annotation at level 5,
 or as an unresolved template type at level 6.
 
+`extendClass()` carries the same annotation and is ignored the same way when it is given a
+string: the class it extends is usually a name read from a column or held in a variable.
+
 Within the add-on that extends the class, the shortcut returns that extension rather than the
 core class: at runtime it is what comes back, and it is the only type under which a method the
 extension overrides with a different signature is called correctly. Elsewhere the core class is

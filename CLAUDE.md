@@ -325,6 +325,14 @@ tests/Fixtures/forum/   the stand-in XenForo install
   excludePaths instead`, as a new error, and an `excludePaths` entry under `analyse` or
   `analyseAndScan` leaves it reported, measured on 2026-10-25. The only remedy is the stub's text,
   which is why the README's options recipe carries a `sed` and the fixture hint the widened line.
+- **A stub that names a class newer than the consumer's PHP floor must declare it, and an
+  adopter's clean run does not show that it does.** `Controller::error()` names `Stringable` as
+  XenForo does; under a `phpVersion` below 8.0 the validator does not know it and reports
+  `core.stub ... invalid type Stringable`. Every adopter's `vendor/` is excluded, the stub
+  lives there, and the report went unseen from 0.3.0 until 2026-11-30, when a measurement that
+  included this tree's fragment from outside any add-on showed it on five add-ons with a 7.x
+  floor; the same installed package copied out of `vendor/` reported the same lines. The stub
+  now declares the interface, and a test runs the fixture under a 7.4 floor.
 - **An exclusion pattern needs a trailing `/*`.** PHPStan matches patterns per file with
   `fnmatch()`, so `*/vendor` matches the directory entry and nothing in it.
 

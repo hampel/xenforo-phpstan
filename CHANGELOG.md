@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.11.13 (2026-11-30)
+
+- `extendClass()` given a string is no longer reported against XenForo's `class-string`
+  annotation, as the container shortcuts have not been since 0.1.0. An entity's array read typed
+  as a string in 0.11.12 made `\XF::extendClass($entry['cron_class'])` a report where `mixed`
+  had been accepted
+- The stub declares `Stringable`, which `Controller::error()` and `noPermission()` name as
+  XenForo does. Under a `phpVersion` floor below 8.0 PHPStan does not know the interface and
+  reported the stub itself; an add-on never saw that only because the stub sits under its
+  excluded `vendor/`
+
 ## 0.11.12 (2026-11-30)
 
 - An array read of an entity, `$entity['column']`, is typed as `get()` has been since 0.11.11:

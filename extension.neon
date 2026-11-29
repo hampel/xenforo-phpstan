@@ -103,8 +103,10 @@ parameters:
         # returns; this stops the argument being reported. Scoped to those methods and to a
         # string argument: an int or an array is still reported. A stub cannot do this -
         # PHPStan simplifies class-string<T>|string to string, which loses T.
+        # extendClass() is here for the other half of the same annotation: the class it is
+        # given is usually a name held in a column or a variable, which is a string.
         -
-            message: '#^Parameter \#1 \$\w+ of (?:static )?method XF(?:\\[\w\\]+)?::(?:find|findOne|findCached|finder|getFinder|repository|getRepository|service|data|plugin|create|instantiateEntity|getBehavior|assertRecordExists|assertRecordExistsByUnique|assertViewableRecord|assertViewableApiRecord|job|searcher|filterer|auth|helper|validator|criteria|notifier)\(\) expects class-string<[^>]+>, (?:non-falsy-string|non-empty-string|literal-string|string|\x27[^\x27]*\x27) given\.$#'
+            message: '#^Parameter \#1 \$\w+ of (?:static )?method XF(?:\\[\w\\]+)?::(?:find|findOne|findCached|finder|getFinder|repository|getRepository|service|data|plugin|create|instantiateEntity|getBehavior|assertRecordExists|assertRecordExistsByUnique|assertViewableRecord|assertViewableApiRecord|job|searcher|filterer|auth|helper|validator|criteria|notifier|extendClass)\(\) expects class-string<[^>]+>, (?:non-falsy-string|non-empty-string|literal-string|string|\x27[^\x27]*\x27) given\.$#'
             identifier: argument.type
             # An add-on that passes ::class everywhere has nothing for this to match.
             reportUnmatched: false

@@ -68,6 +68,8 @@ final class AnalysisTest extends TestCase
             'Typed.php:337 Access to an undefined property XF\Options::$boardTitle.',
             // The link shape's type key is one of two strings.
             'Typed.php:485 Parameter #1 $value of method Acme\Demo\Pub\Controller\Typed::takesInt() expects int, string given.',
+            // An array read is get(), so it answers with the getter's type, not the raw column's.
+            'Typed.php:766 Parameter #1 $value of method Acme\Demo\Pub\Controller\Typed::takesInt() expects int, string|XF\Phrase given.',
             // Container keys the add-on declared, read inside its sub-container: its own keys
             // through $this->container and through itself as an array, the application's
             // through the parent. An undeclared key, and its own key asked of the parent, are not here.
@@ -111,7 +113,7 @@ final class AnalysisTest extends TestCase
     {
         // The controller that uses every member stubs/core.stub types, alone, at level max:
         // each call passes the result where only the stubbed type is accepted, so a stub that
-        // is missing or wrong is a report here. Eighteen lines are wrong on purpose.
+        // is missing or wrong is a report here. Twenty-two lines are wrong on purpose.
         $neon = str_replace('level: 5', 'level: max', $this->addonConfig());
         $neon = preg_replace('#^(\s+)paths:\n(?:\1\s+- .*\n)+#m', "\\1paths:\n\\1    - {$this->addon()}/Pub/Controller/Typed.php\n", $neon);
 
@@ -161,8 +163,28 @@ final class AnalysisTest extends TestCase
             // get() by a name the entity does not declare is left undeclared.
             'Typed.php:753 Parameter #1 $value of method Acme\Demo\Pub\Controller\Typed::takesString() expects string, mixed given.',
             // An array read is get(), so it answers with the getter's type, not the raw column's.
-            'Typed.php:766 Parameter #1 $value of method Acme\Demo\Pub\Controller\Typed::takesString() expects string, string|XF\Phrase given.',
+            'Typed.php:766 Parameter #1 $value of method Acme\Demo\Pub\Controller\Typed::takesInt() expects int, string|XF\Phrase given.',
         ], $messages);
+    }
+
+    public function testTheStubsAreNotReportedUnderAPhpFloorBelowEight(): void
+    {
+        // PHPStan checks a stub against the classes it knows for the analysed PHP version, and
+        // below 8.0 that leaves out Stringable, which XenForo's error() documents. An adopter
+        // never saw the report only because the stub sits under their excluded vendor/; here
+        // it does not, as it would not for a package installed anywhere else.
+        $neon = str_replace('level: 5', "level: 5\n    phpVersion: 70400", $this->addonConfig());
+
+        $result = $this->analyse($neon);
+
+        $reported = [];
+        foreach ($result['files'] ?? [] as $file => $errors) {
+            if (str_ends_with($file, '.stub')) {
+                $reported[] = $file;
+            }
+        }
+
+        $this->assertSame([], $reported);
     }
 
     public function testWithoutThisPackageTheSameCodeIsAFlood(): void

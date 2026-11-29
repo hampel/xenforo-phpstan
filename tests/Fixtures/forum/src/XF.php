@@ -32,6 +32,24 @@ class XF
         spl_autoload_register([self::$autoLoader, 'load']);
     }
 
+    /**
+     * As XenForo documents it: the class to extend is a class-string, which a name read from a
+     * column or held in a variable is not.
+     *
+     * @template TBase
+     * @template TFakeBase
+     * @template TSubclass of TBase
+     *
+     * @param class-string<TBase>          $class
+     * @param class-string<TFakeBase>|null $fakeBaseClass
+     *
+     * @return class-string<TSubclass>
+     */
+    public static function extendClass($class, $fakeBaseClass = null)
+    {
+        return $class;
+    }
+
     public static function getAliasForClass(string $class): string
     {
         foreach (self::SUFFIXES as $namespace => $suffix) {
