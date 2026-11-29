@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.11.11 (2026-11-29)
 
 - `$entity->get('column')` is typed from the entity's `@property` line for that name, as a
   relation by name has been since 0.8.1, a column or relation a class extension adds included.
