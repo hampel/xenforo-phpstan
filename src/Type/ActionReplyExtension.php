@@ -19,16 +19,24 @@ use PHPStan\Type\Type;
  * no return type on them, so `return parent::actionIndex()`, the commonest line in a controller
  * extension, is mixed. This answers AbstractReply for an action* method that declares nothing,
  * through $this-> and parent:: alike, and leaves one that declares a return type alone.
+ *
+ * A controller plugin's action is the same line one step removed, with nothing to enforce it:
+ * XenForo's own plugins all return a reply, an add-on's may return anything. So a second
+ * registration, on the plugin base class, answers only for a method a class in XenForo's plugin
+ * namespace declares.
  */
 final class ActionReplyExtension implements DynamicMethodReturnTypeExtension, DynamicStaticMethodReturnTypeExtension
 {
     private const REPLY = 'XF\Mvc\Reply\AbstractReply';
 
     /**
-     * @param  class-string  $className  the controller base class, from extension.neon
+     * @param  class-string  $className  the controller or plugin base class, from extension.neon
+     * @param  string|null  $declaredIn  the namespace a method must be declared in to be
+     *                                   answered for, or null for every class
      */
     public function __construct(
         private readonly string $className,
+        private readonly ?string $declaredIn = null,
     ) {
     }
 
@@ -66,6 +74,13 @@ final class ActionReplyExtension implements DynamicMethodReturnTypeExtension, Dy
     {
         if (preg_match('/^action[A-Z0-9]/', $method->getName()) !== 1) {
             return false;
+        }
+
+        if ($this->declaredIn !== null) {
+            $declaring = $method->getDeclaringClass()->getName();
+            if (strncasecmp($declaring, $this->declaredIn . '\\', strlen($this->declaredIn) + 1) !== 0) {
+                return false;
+            }
         }
 
         $variants = $method->getVariants();

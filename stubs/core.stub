@@ -1950,6 +1950,281 @@ namespace XF\Template {
          * @return string
          */
         public function callAdsMacro($position, array $arguments, array $globalVars) {}
+
+        /**
+         * The form helpers XenForo leaves undeclared, which an option renderer returns: each
+         * builds markup onto a string literal, or returns formRow(), another helper,
+         * renderTemplate() or ''. The date, time and asset inputs are natively string.
+         *
+         * @param mixed $name
+         * @param mixed $value
+         * @param array<mixed> $extraAttributes
+         *
+         * @return string
+         */
+        public function formHiddenVal($name, $value, array $extraAttributes = []) {}
+
+        /**
+         * @param array<mixed> $controlOptions
+         * @param array<mixed> $choices
+         *
+         * @return string
+         */
+        public function formCheckBox(array $controlOptions, array $choices) {}
+
+        /**
+         * @param array<mixed> $controlOptions
+         * @param array<mixed> $choices
+         * @param array<mixed> $rowOptions
+         *
+         * @return string
+         */
+        public function formCheckBoxRow(array $controlOptions, array $choices, array $rowOptions) {}
+
+        /**
+         * @param array<mixed> $controlOptions
+         * @param array<mixed> $choices
+         *
+         * @return string
+         */
+        public function formRadio(array $controlOptions, array $choices) {}
+
+        /**
+         * @param array<mixed> $controlOptions
+         * @param array<mixed> $choices
+         * @param array<mixed> $rowOptions
+         *
+         * @return string
+         */
+        public function formRadioRow(array $controlOptions, array $choices, array $rowOptions) {}
+
+        /**
+         * @param array<mixed> $controlOptions
+         * @param array<mixed> $choices
+         * @param array<mixed> $rowOptions
+         *
+         * @return string
+         */
+        public function formRadioTabsRow(array $controlOptions, array $choices, array $rowOptions) {}
+
+        /**
+         * @param array<mixed> $controlOptions
+         * @param array<mixed> $choices
+         *
+         * @return string
+         */
+        public function formSelect(array $controlOptions, array $choices) {}
+
+        /**
+         * @param array<mixed> $controlOptions
+         * @param array<mixed> $choices
+         * @param array<mixed> $rowOptions
+         *
+         * @return string
+         */
+        public function formSelectRow(array $controlOptions, array $choices, array $rowOptions) {}
+
+        /**
+         * @param array<mixed> $controlOptions
+         * @param array<mixed> $rowOptions
+         *
+         * @return string
+         */
+        public function formSubmitRow(array $controlOptions, array $rowOptions) {}
+
+        /**
+         * @param array<mixed> $controlOptions
+         *
+         * @return string
+         */
+        public function formTextArea(array $controlOptions) {}
+
+        /**
+         * @param array<mixed> $controlOptions
+         * @param array<mixed> $rowOptions
+         *
+         * @return string
+         */
+        public function formTextAreaRow(array $controlOptions, array $rowOptions) {}
+
+        /**
+         * @param array<mixed> $controlOptions
+         *
+         * @return string
+         */
+        public function formCodeEditor(array $controlOptions) {}
+
+        /**
+         * @param array<mixed> $controlOptions
+         * @param array<mixed> $rowOptions
+         *
+         * @return string
+         */
+        public function formCodeEditorRow(array $controlOptions, array $rowOptions) {}
+
+        /**
+         * @param array<mixed> $controlOptions
+         *
+         * @return string
+         */
+        public function formEditor(array $controlOptions) {}
+
+        /**
+         * @param array<mixed> $controlOptions
+         * @param array<mixed> $rowOptions
+         *
+         * @return string
+         */
+        public function formEditorRow(array $controlOptions, array $rowOptions) {}
+
+        /**
+         * @param mixed $prefixes
+         * @param array<mixed> $controlOptions
+         *
+         * @return string
+         */
+        public function formPrefixInput($prefixes, array $controlOptions) {}
+
+        /**
+         * @param mixed $prefixes
+         * @param array<mixed> $controlOptions
+         * @param array<mixed> $rowOptions
+         *
+         * @return string
+         */
+        public function formPrefixInputRow($prefixes, array $controlOptions, array $rowOptions) {}
+
+        /**
+         * @param array<mixed> $controlOptions
+         *
+         * @return string
+         */
+        public function formTextBox(array $controlOptions) {}
+
+        /**
+         * @param array<mixed> $controlOptions
+         * @param array<mixed> $rowOptions
+         *
+         * @return string
+         */
+        public function formTextBoxRow(array $controlOptions, array $rowOptions) {}
+
+        /**
+         * @param array<mixed> $controlOptions
+         *
+         * @return string
+         */
+        public function formNumberBox(array $controlOptions) {}
+
+        /**
+         * @param array<mixed> $controlOptions
+         * @param array<mixed> $rowOptions
+         *
+         * @return string
+         */
+        public function formNumberBoxRow(array $controlOptions, array $rowOptions) {}
+
+        /**
+         * @param array<mixed> $controlOptions
+         *
+         * @return string
+         */
+        public function formTokenInput(array $controlOptions) {}
+
+        /**
+         * @param array<mixed> $controlOptions
+         * @param array<mixed> $rowOptions
+         *
+         * @return string
+         */
+        public function formTokenInputRow(array $controlOptions, array $rowOptions) {}
+
+        /**
+         * @param array<mixed> $controlOptions
+         *
+         * @return string
+         */
+        public function formPasswordBox(array $controlOptions) {}
+
+        /**
+         * @param array<mixed> $controlOptions
+         * @param array<mixed> $rowOptions
+         *
+         * @return string
+         */
+        public function formPasswordBoxRow(array $controlOptions, array $rowOptions) {}
+
+        /**
+         * @param array<mixed> $controlOptions
+         *
+         * @return string
+         */
+        public function formTelBox(array $controlOptions) {}
+
+        /**
+         * @param array<mixed> $controlOptions
+         * @param array<mixed> $rowOptions
+         *
+         * @return string
+         */
+        public function formTelBoxRow(array $controlOptions, array $rowOptions) {}
+
+        /**
+         * @param array<mixed> $controlOptions
+         *
+         * @return string
+         */
+        public function formUpload(array $controlOptions) {}
+
+        /**
+         * @param array<mixed> $controlOptions
+         * @param array<mixed> $rowOptions
+         *
+         * @return string
+         */
+        public function formUploadRow(array $controlOptions, array $rowOptions) {}
+
+        /**
+         * @param array<mixed> $controlOptions
+         * @param array<mixed> $rowOptions
+         *
+         * @return string
+         */
+        public function formAssetUploadRow(array $controlOptions, array $rowOptions) {}
+
+        /**
+         * @param mixed $contentHtml
+         * @param array<mixed> $rowOptions
+         * @param mixed $controlId
+         *
+         * @return string
+         */
+        public function formRow($contentHtml, array $rowOptions, $controlId = null) {}
+
+        /**
+         * @param mixed $contentHtml
+         * @param array<mixed> $rowOptions
+         * @param mixed $controlId
+         *
+         * @return string
+         */
+        public function formRowIfContent($contentHtml, array $rowOptions, $controlId = null) {}
+
+        /**
+         * @param mixed $contentHtml
+         * @param array<mixed> $rowOptions
+         *
+         * @return string
+         */
+        public function formInfoRow($contentHtml, array $rowOptions) {}
+
+        /**
+         * @param mixed $contentHtml
+         * @param array<mixed> $options
+         *
+         * @return string
+         */
+        public function form($contentHtml, array $options) {}
     }
 }
 

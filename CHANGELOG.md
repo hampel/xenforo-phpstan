@@ -1,9 +1,20 @@
 # Changelog
 
-## Unreleased
+## 0.11.8 (2026-11-29)
 
-- README: a floor config inherits `ignoreErrors` as well, and which inherited ignores are then
-  reported as unmatched; a view's parameters as a residual above level 8
+- An undeclared `action*` method of one of XenForo's own controller plugins returns a reply, as a
+  controller's has since 0.8.0, so an extension of the warning or delete plugin returning
+  `parent::actionWarn()` is no longer `mixed`. Only a method declared under `XF\ControllerPlugin`
+  is typed: nothing enforces a reply from a plugin, and another add-on's may return anything
+- The templater's 34 form helpers that declare no return, `formRow()`, `formTextBoxRow()`,
+  `formSelectRow()` and the rest, return a string, so an option renderer returning one is no
+  longer reported at level 10
+- README: with no `phpVersion` set the floor comes from `composer.json`'s `php` requirement, where
+  it said the running PHP; a `sed` that makes an add-on's own options non-null in the generated
+  options stub; an extension of an add-on that is not installed is excluded; an option
+  renderer's `inputName` is not a string; a floor config inherits `ignoreErrors` as well, and
+  which inherited ignores are then reported as unmatched; a view's parameters as a residual
+  above level 8
 
 ## 0.11.7 (2026-11-27)
 

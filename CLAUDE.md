@@ -201,6 +201,12 @@ tests/Fixtures/forum/   the stand-in XenForo install
   extension answers for a method named `action*` whose return type is implicit `mixed`, on
   instance and static calls, the static form being what `parent::actionIndex()` is to PHPStan;
   a declared return type, native or docblock, is left as it is.
+- **A core controller plugin's action is typed the same way, and only a core one.** No dispatcher
+  stands behind a plugin, so the claim is a reading and not a rule: all 52 undeclared `action*`
+  methods under `XF\ControllerPlugin` in 2.3.13 return a reply on every path, and XFRM's
+  `ResourceIcon::actionUpload()` returns nothing. The second registration of
+  `ActionReplyExtension`, on `AbstractPlugin`, therefore answers only for a method whose
+  declaring class is in that namespace; re-read the plugins when XenForo adds one.
 - **A filter result is typed from the filter string alone, because the filterer casts.**
   `XF\InputFilterer::filter()` returns the named type whatever the input was, so the result does
   not depend on data; `num` is `float|int` because the body does `strval($value) + 0`. The

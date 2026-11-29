@@ -175,13 +175,14 @@ parameters:
 The stub's `@property` lines are read because the real class allows dynamic properties. Any other
 option, core's included, stays undefined, which is the point: a mistyped name of the add-on's own is
 reported. The stub replaces the class docblock, so `getArrayCopy()` becomes `array<mixed>` with it
-in place. An add-on that crates `XF\Options` instead is unaffected by any of this, and the choice
-is the usual one: the stub reports a mistyped name of its own and every core option it reads, so
-moving from the crate to the stub costs one ignore per `boardTitle`, or the core stub below; the
-crate checks neither. An add-on with no options of its own that reads one or two of core's has no
-hint to list, so its choice is between the generated file below and the crate, and for a
-`boardUrl` read the crate is the usual answer: there is no name of its own for the stub to check,
-and nothing to regenerate.
+in place. An add-on that crates `XF\Options` instead is unaffected by any of this, and the choice is
+the usual one: the stub reports a mistyped name of its own and every core option it reads, so moving
+from the crate to the stub costs one ignore per `boardTitle`, or the core stub below; the crate
+checks neither. An add-on that reads core options throughout wants the generated file below from the
+start: with the hint alone, one such add-on began level 2 with 43 reports, nearly all of them core
+options. An add-on with no options of its own that reads one or two of core's has no hint to list,
+so its choice is between the generated file below and the crate, and for a `boardUrl` read the crate
+is the usual answer: there is no name of its own for the stub to check, and nothing to regenerate.
 
 Core options can be typed the same way. XenForo's `xf-dev:generate-options-stub` writes a file of
 the same shape for any set of add-ons, core alone by default, from the option data, so it needs
@@ -212,6 +213,17 @@ sed -E -i '/@property/ s/\barray\b([^<{-]|$)/array<mixed>\1/g' /path/to/Options.
 An add-on whose own options include such an array meets the same report through its hint, and
 XenForo rewrites the hint whenever options change, so that add-on wants the generated stub, with
 the line above, rather than the hint.
+
+**XenForo writes every typed option as nullable, the add-on's own included, and from level 8
+each read of one is reported where a null is not accepted.** A core option may be absent from an
+older forum, so its `|null` is worth keeping. An installed add-on's own options always exist, and
+the same generated file can say so, by the prefix the add-on gives its option ids:
+
+```bash
+sed -E -i '/ \$acmeDemo/ s/\|null \$/ $/' /path/to/Options.stub
+```
+
+On one add-on that was 36 of the 93 reports level 8 added.
 
 A crate also decides what a class extension's added columns look like, and the answer depends on
 the PHPStan release. The current release asks the extensions in this package before it applies
@@ -262,8 +274,14 @@ already lints on the floor PHP may decide that is enough and leave `phpVersion` 
 own floor is `70100`, so an add-on that supports XenForo 2.2's PHP 7.0 holds at 7.1, which is as
 low as the setting goes.
 
-**With no `phpVersion` set, PHPStan analyses for the PHP it runs on, so upgrading that PHP can
-move an add-on's count with no change to the add-on or to this package.** PHP 8.5 deprecates
+**With no `phpVersion` set, PHPStan takes the floor from `composer.json` and the ceiling from
+the PHP it runs on.** An add-on with a `vendor/` directory and `"php": ">=7.4"` under `require`
+is held to 7.4 syntax, tests included, so a native union type in a test that only ever runs on
+8.3 is reported as unsupported; `config.platform.php` does not change that, and an explicit
+`phpVersion` does. With no `php` requirement the floor is the running PHP too.
+
+**So upgrading the PHP that PHPStan runs on can move an add-on's count with no change to the
+add-on or to this package.** PHP 8.5 deprecates
 `null` as an array key, and under it every `$map[$entity->some_id]` whose id XenForo documents
 as `int|null` is reported as a possibly invalid array key. One add-on that was clean at level
 max reported 14 the day its command-line PHP became 8.5, on every release of this package it
@@ -401,7 +419,9 @@ offered, since XenForo never applies it. An extension of a class the forum does 
 optional integration's extension of an add-on that is not installed, gets the fake base XenForo
 substitutes when it requests a view, a finder or a repository by name, `XF\Mvc\View`, `Finder` or
 `Repository`, so everything below it resolves; anywhere else XenForo applies no extension at all,
-and the parent is left naming the class it cannot find.
+and the parent is left naming the class it cannot find. Such a file cannot be analysed on a
+forum without the other add-on, and excluding it under `excludePaths`, with a comment naming the
+add-on it waits for, is the answer.
 
 The same goes for a column or a relation an extension adds in `getStructure()`. The extension
 declares it as XenForo declares its own, `@property string $vendor_addon_column` or
@@ -481,7 +501,9 @@ the API controller's `apiResult()`, `apiSuccess()`, `apiBoolResult()` and `apiEr
 `ApiResult::getApiResult()`, `Structure`'s `$getters`, `$defaultWith`, `$options`, `$behaviors`
 and its two alias maps, `Controller::formAction()`, the account controller's
 `accountDetailsSaveProcess()` and `preferencesSaveProcess()`, `Request::getIp()`, the templater's
-`callMacro()` and `callAdsMacro()`, a spam provider's `$app`, and
+`callMacro()` and `callAdsMacro()` and the form helpers it leaves undeclared, `formRow()`,
+`formTextBoxRow()`, `formSelectRow()` and the rest, which an option renderer returns, a spam
+provider's `$app`, and
 `UserRepository::getUsersByNames()`, documented as a bare collection.
 Below level 7 that costs nothing; at level 7 and above each result is `mixed`, and everything it
 is passed to is reported. `stubs/core.stub` restates them with the type the method body returns,
@@ -579,6 +601,12 @@ declares none of them. An `action*` method with no return type of its own is typ
 a controller extension is no longer `mixed`. An action that declares a return type, XenForo's or
 the add-on's, keeps it.
 
+The actions of XenForo's own controller plugins are typed the same way, so an extension of the
+warning or delete plugin returning `parent::actionWarn()` is a reply too. Nothing enforces that
+of a plugin as the dispatcher does of a controller, so it is claimed only of a method a class
+under `XF\ControllerPlugin` declares, each read from 2.3.13; a plugin of another add-on, or of
+the add-on's own, declares its return or stays `mixed`.
+
 ### Request input
 
 `$this->filter('id', 'uint')` on a controller, and `filter()` on the request, are typed from the
@@ -622,7 +650,11 @@ Symfony Console's `getOption()` and `getArgument()` return `mixed` by Symfony's 
 so a CLI command narrows them itself. Another is a view's parameters: a listener or a controller
 extension reading `$reply->getParams()` gets an array whose values are whatever a template was
 handed, `mixed` by nature and typed by no stub, so each one is narrowed where it is read, with
-`is_numeric()` or an `instanceof` in front of its use.
+`is_numeric()` or an `instanceof` in front of its use. **Narrow by what arrives, not by what the
+name suggests**: an option renderer's `$htmlParams['inputName']` is an `XF\PreEscaped`, because
+the option template builds it from a macro, so `is_string()` on it is false and the narrowing
+that satisfies PHPStan renders every input with an empty name. A test of the rendered page finds
+that; analysis cannot.
 
 A custom BB code callback is a method of the add-on's own, so its parameters are the add-on's to
 declare, and XenForo's documented signature is wider than what arrives. The renderer parameter is

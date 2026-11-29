@@ -37,4 +37,27 @@ class Templater
 
         return $escape ? htmlspecialchars($value) : $value;
     }
+
+    // As XenForo declares the form helpers: markup built onto a literal, undeclared.
+    public function formRow($contentHtml, array $rowOptions, $controlId = null)
+    {
+        return '<dl class="formRow">' . $contentHtml . '</dl>';
+    }
+
+    public function formTextBox(array $controlOptions)
+    {
+        return '<input type="text" />';
+    }
+
+    public function formTextBoxRow(array $controlOptions, array $rowOptions)
+    {
+        return $this->formRow($this->formTextBox($controlOptions), $rowOptions);
+    }
+
+    public function formSelectRow(array $controlOptions, array $choices, array $rowOptions)
+    {
+        $controlHtml = '<select></select>';
+
+        return $controlHtml ? $this->formRow($controlHtml, $rowOptions) : '';
+    }
 }

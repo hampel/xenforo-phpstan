@@ -154,6 +154,8 @@ final class AnalysisTest extends TestCase
             'Typed.php:523 Parameter #1 $value of method Acme\Demo\Pub\Controller\Typed::takesStringOrPhrase() expects string|XF\Phrase, string|XF\Phrase|null given.',
             // A container key the add-on did not declare stays mixed.
             'Typed.php:547 Parameter #1 $value of method Acme\Demo\Pub\Controller\Typed::takesInt() expects int, mixed given.',
+            // An add-on's own controller plugin action is not typed as a core plugin's is.
+            'Typed.php:698 Parameter #1 $value of method Acme\Demo\Pub\Controller\Typed::takesReply() expects XF\Mvc\Reply\AbstractReply, mixed given.',
         ], $messages);
     }
 

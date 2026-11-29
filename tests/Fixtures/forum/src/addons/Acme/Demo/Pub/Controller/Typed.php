@@ -675,6 +675,38 @@ class Typed extends AbstractController
         };
     }
 
+    public function pluginActions(): void
+    {
+        // A core controller plugin's undeclared action returns a reply, through parent:: as an
+        // extension of the plugin calls it and through the plugin as a controller does.
+        $plugin = new class ($this) extends \XF\ControllerPlugin\AbstractCategoryTree {
+            /** @param array<mixed> $options */
+            public function actionList(array $options = []): \XF\Mvc\Reply\AbstractReply
+            {
+                return parent::actionList($options);
+            }
+
+            public function delegated(\XF\ControllerPlugin\AbstractCategoryTree $tree): \XF\Mvc\Reply\AbstractReply
+            {
+                return $tree->actionList();
+            }
+        };
+        $this->takesReply($plugin->actionList());
+
+        // An add-on's own plugin promises nothing, so its undeclared action stays as it was.
+        $own = new \Acme\Demo\ControllerPlugin\Own($this);
+        $this->takesReply($own->actionOwn());   // ERROR: mixed, an add-on's own plugin action
+    }
+
+    public function formHelpers(\XF\Template\Templater $templater): void
+    {
+        // The templater's form helpers return markup, which an option renderer returns in turn.
+        $this->takesString($templater->formRow('', []));
+        $this->takesString($templater->formTextBox([]));
+        $this->takesString($templater->formTextBoxRow([], []));
+        $this->takesString($templater->formSelectRow([], [], []));
+    }
+
     private function takesFormAction(\XF\Mvc\FormAction $value): void
     {
     }

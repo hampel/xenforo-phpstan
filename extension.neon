@@ -218,6 +218,17 @@ services:
         arguments:
             className: XF\Mvc\Controller
 
+    # A core controller plugin's action returns a reply too, and nothing enforces that as the
+    # dispatcher does for a controller, so only a method XenForo's own plugins declare is typed.
+    -
+        class: Hampel\XenForo\PHPStan\Type\ActionReplyExtension
+        tags:
+            - phpstan.broker.dynamicMethodReturnTypeExtension
+            - phpstan.broker.dynamicStaticMethodReturnTypeExtension
+        arguments:
+            className: XF\ControllerPlugin\AbstractPlugin
+            declaredIn: XF\ControllerPlugin
+
     # $app->container() with no key is the container; XenForo documents it Container|mixed,
     # which is mixed. A read by key - container('key'), get('key'), or the application, a
     # container or a sub-container read as an array - is whatever the add-on declared for that
