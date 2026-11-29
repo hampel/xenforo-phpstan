@@ -28,11 +28,24 @@ use PHPStan\Type\TypeCombinator;
  * getValue('username') reads the column past any getter. XenForo's own property generator
  * declares a column that has a getter twice, the raw value as `$username_` and the getter's as
  * `$username`, so the underscored line is the type where the entity declares one and the plain
- * line where it does not.
+ * line where it does not. getExistingValue() and getPreviousValue() read the same column the
+ * same way, from the stored or the previous values in place of the pending ones, and each falls
+ * back to the column's default and then null exactly as getValue() does, so they take its type.
  */
 final class RelationReturnTypeExtension implements DynamicMethodReturnTypeExtension
 {
-    private const METHODS = ['get' => true, 'offsetGet' => true, 'getValue' => true, 'getRelation' => true, 'getRelationOrDefault' => false];
+    private const METHODS = [
+        'get' => true,
+        'offsetGet' => true,
+        'getValue' => true,
+        'getExistingValue' => true,
+        'getPreviousValue' => true,
+        'getRelation' => true,
+        'getRelationOrDefault' => false,
+    ];
+
+    /** The methods that read a column past its getter. */
+    private const STORED = ['getValue' => true, 'getExistingValue' => true, 'getPreviousValue' => true];
 
     /**
      * @param  class-string  $className  the entity base class, from extension.neon
@@ -67,10 +80,11 @@ final class RelationReturnTypeExtension implements DynamicMethodReturnTypeExtens
 
         $receiver = $scope->getType($methodCall->var);
         $nullable = self::METHODS[$methodReflection->getName()];
+        $stored = isset(self::STORED[$methodReflection->getName()]);
         $types = [];
         foreach ($names as $name) {
             $property = $name->getValue();
-            if ($methodReflection->getName() === 'getValue' && $receiver->hasProperty($property . '_')->yes()) {
+            if ($stored && $receiver->hasProperty($property . '_')->yes()) {
                 $property .= '_';
             }
 

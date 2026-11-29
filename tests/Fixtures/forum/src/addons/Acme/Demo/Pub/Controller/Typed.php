@@ -767,6 +767,19 @@ class Typed extends AbstractController
     }
 
     /**
+     * getExistingValue() and getPreviousValue() read the same column as getValue(), from the
+     * stored and the previous values, so they are typed as it is.
+     */
+    public function storedValues(User $user): void
+    {
+        $this->takesString($user->getExistingValue('username'));
+        $this->takesString($user->getPreviousValue('username'));
+        $this->takesString($user->getExistingValue('custom_title'));
+        $this->takesString($user->getPreviousValue('custom_title'));
+        $this->takesString($user->getExistingValue('nope'));   // ERROR: undeclared, so mixed
+    }
+
+    /**
      * A class name held in a column or a variable is a string, and extendClass() is where it
      * goes; XenForo documents the parameter as a class-string.
      */

@@ -635,6 +635,8 @@ for the stored value and `$content_title` for the getter's, so `getValue()` is t
 underscored line where the entity declares it and from the plain line where it does not. **An
 entity whose docblock was written by hand, with a getter over a column and no underscored
 line, is typed as the getter there**; regenerate the docblock or add the line.
+`getExistingValue()` and `getPreviousValue()` read the same column from the stored and the
+previous values, and are typed as `getValue()` is.
 
 ### Controller actions
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- `$entity->getExistingValue('column')` and `getPreviousValue('column')` are typed as
+  `getValue()` has been since 0.11.12: each reads the same column, from the stored or the
+  previous values, with the same fallback to the column's default and then null
+
 ## 0.11.13 (2026-11-30)
 
 - `extendClass()` given a string is no longer reported against XenForo's `class-string`

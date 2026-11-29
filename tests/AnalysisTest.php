@@ -113,7 +113,7 @@ final class AnalysisTest extends TestCase
     {
         // The controller that uses every member stubs/core.stub types, alone, at level max:
         // each call passes the result where only the stubbed type is accepted, so a stub that
-        // is missing or wrong is a report here. Twenty-two lines are wrong on purpose.
+        // is missing or wrong is a report here. Twenty-three lines are wrong on purpose.
         $neon = str_replace('level: 5', 'level: max', $this->addonConfig());
         $neon = preg_replace('#^(\s+)paths:\n(?:\1\s+- .*\n)+#m', "\\1paths:\n\\1    - {$this->addon()}/Pub/Controller/Typed.php\n", $neon);
 
@@ -164,6 +164,8 @@ final class AnalysisTest extends TestCase
             'Typed.php:753 Parameter #1 $value of method Acme\Demo\Pub\Controller\Typed::takesString() expects string, mixed given.',
             // An array read is get(), so it answers with the getter's type, not the raw column's.
             'Typed.php:766 Parameter #1 $value of method Acme\Demo\Pub\Controller\Typed::takesInt() expects int, string|XF\Phrase given.',
+            // A stored value by a name the entity does not declare is left undeclared.
+            'Typed.php:779 Parameter #1 $value of method Acme\Demo\Pub\Controller\Typed::takesString() expects string, mixed given.',
         ], $messages);
     }
 

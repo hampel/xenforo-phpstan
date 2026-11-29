@@ -26,6 +26,16 @@ abstract class Entity implements \ArrayAccess
         return null;
     }
 
+    public function getExistingValue($key)
+    {
+        return null;
+    }
+
+    public function getPreviousValue($key)
+    {
+        return null;
+    }
+
     #[\ReturnTypeWillChange]
     public function offsetSet($key, $value)
     {

@@ -65,7 +65,8 @@ src/
                         FilterTypes (filter string to type) and FilterReturnTypeExtension;
                         ActionReplyExtension (every undeclared action returns a reply);
                         RelationReturnTypeExtension (a relation by its @property-read, and
-                        get(), an array read and getValue() by its @property);
+                        get(), an array read and the stored-value getters by its
+                        @property);
                         PluckReturnTypeExtension (a plucked finder yields the column);
                         ContainerReturnTypeExtension (container() with no key is the container,
                         and a read by key is what the add-on declared), ContainerKeys (the
