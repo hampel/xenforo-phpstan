@@ -118,7 +118,12 @@ final class AnalysisTest extends TestCase
         // each call passes the result where only the stubbed type is accepted, so a stub that
         // is missing or wrong is a report here. Twenty-six lines are wrong on purpose.
         $neon = str_replace('level: 5', 'level: max', $this->addonConfig());
-        $neon = preg_replace('#^(\s+)paths:\n(?:\1\s+- .*\n)+#m', "\\1paths:\n\\1    - {$this->addon()}/Pub/Controller/Typed.php\n", $neon);
+        // A callback, because a path is not a replacement string: on Windows it has backslashes.
+        $neon = preg_replace_callback(
+            '#^(\s+)paths:\n(?:\1\s+- .*\n)+#m',
+            fn (array $m): string => "{$m[1]}paths:\n{$m[1]}    - {$this->addon()}/Pub/Controller/Typed.php\n",
+            $neon,
+        );
 
         $result = $this->analyse((string) $neon);
 
@@ -300,16 +305,21 @@ final class AnalysisTest extends TestCase
 
         // Run from the package root, so that PHPStan's launcher loads this package's autoloader
         // and the extension classes resolve - as they do in an add-on that has installed it.
-        // stderr is kept apart: PHPStan writes advice there that is not JSON.
+        // stderr is kept apart: PHPStan writes advice there that is not JSON. No shell is
+        // involved, so the same call runs on Windows, where `cd` does not change drive and
+        // vendor/bin/phpstan is a PHP file nothing knows how to execute by name.
         $stderr = $this->work . '/stderr.txt';
-        $command = sprintf(
-            'cd %s && %s analyse -c %s --no-progress --error-format=json 2>%s',
-            escapeshellarg(dirname(__DIR__)),
-            escapeshellarg(dirname(__DIR__) . '/vendor/bin/phpstan'),
-            escapeshellarg($config),
-            escapeshellarg($stderr),
+        $process = proc_open(
+            [PHP_BINARY, dirname(__DIR__) . '/vendor/bin/phpstan', 'analyse', '-c', $config, '--no-progress', '--error-format=json'],
+            [1 => ['pipe', 'w'], 2 => ['file', $stderr, 'w']],
+            $pipes,
+            dirname(__DIR__),
         );
-        $output = (string) shell_exec($command);
+        $this->assertIsResource($process, 'PHPStan could not be started.');
+        $output = (string) stream_get_contents($pipes[1]);
+        fclose($pipes[1]);
+        proc_close($process);
+
         $result = json_decode($output, true);
 
         $this->assertIsArray($result, 'PHPStan did not return JSON: ' . $output . (string) file_get_contents($stderr));

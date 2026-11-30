@@ -15,8 +15,8 @@ permissions:
 
 jobs:
   tests:
-    name: PHP ${{ matrix.php }} ${{ matrix.deps }}
-    runs-on: ubuntu-latest
+    name: PHP ${{ matrix.php }} ${{ matrix.deps }}${{ matrix.os == 'windows-latest' && 'Windows' || '' }}
+    runs-on: ${{ matrix.os || 'ubuntu-latest' }}
 
     strategy:
       fail-fast: false
@@ -30,6 +30,10 @@ jobs:
           - { php: '8.3', deps: '--prefer-lowest' }
           - { php: '8.3', deps: '' }
           - { php: '8.5', deps: '' }
+          # Windows, once: the generator turns file paths into class names and matches an
+          # analysed file against an add-on's directory, and from 0.11.1 to 1.3.1 it wrote an
+          # empty alias stub there with every job here green.
+          - { php: '8.3', deps: '', os: windows-latest }
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -43,13 +47,15 @@ jobs:
 
       # The suite needs no XenForo: the generator and the end-to-end analysis run against the
       # stand-in forum under tests/Fixtures, using the PHPStan this job resolved.
-      - run: vendor/bin/phpunit
+      # Through php, here and below: vendor/bin holds PHP files, which a Windows shell cannot
+      # execute by name.
+      - run: php vendor/bin/phpunit
 
       # Also here, not only in a job of its own: phpstan.neon.dist covers the whole 8.3 - 8.5
       # PHP range in one pass wherever it runs, but its result still depends on the
       # dependency tree it resolved against - including phpstan's own version, which is
       # what the --prefer-lowest corner is for.
-      - run: vendor/bin/phpstan analyse --no-progress
+      - run: php vendor/bin/phpstan analyse --no-progress
 
   dependencies:
     name: Declared dependencies

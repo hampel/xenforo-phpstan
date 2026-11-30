@@ -12,9 +12,14 @@ use Hampel\XenForo\PHPStan\Generator\Summary;
  */
 final class Fixture
 {
+    /**
+     * As realpath() gives it, because that is how the command and the loader state the forum
+     * in what they print: on Windows this file's directory is written with backslashes, and a
+     * path built from it with a slash is the same directory under another spelling.
+     */
     public static function forum(): string
     {
-        return __DIR__ . '/Fixtures/forum';
+        return (string) realpath(__DIR__ . '/Fixtures/forum');
     }
 
     public static function addon(): string
@@ -27,7 +32,8 @@ final class Fixture
         $dir = sys_get_temp_dir() . '/xenforo-phpstan-' . $name . '-' . bin2hex(random_bytes(4));
         mkdir($dir, 0775, true);
 
-        return $dir;
+        // The temporary directory can be a short name on Windows, which realpath() expands.
+        return (string) realpath($dir);
     }
 
     /** @return array{string, Summary} the directory generated into, and the summary */
@@ -47,7 +53,7 @@ final class Fixture
         /** @var iterable<string, \SplFileInfo> $files */
         $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($source, \FilesystemIterator::SKIP_DOTS), \RecursiveIteratorIterator::SELF_FIRST);
         foreach ($files as $file) {
-            $path = substr($file->getPathname(), strlen($source) + 1);
+            $path = str_replace('\\', '/', substr($file->getPathname(), strlen($source) + 1));
             if ($path === $relative) {
                 continue;
             }

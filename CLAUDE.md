@@ -393,6 +393,14 @@ PHP 8.3, 8.4 and 8.5, PHPStan `^2.1.22`. PHPStan runs at level 10 with `phpVersi
 range; CI tests the floor with `--prefer-lowest`, which is also what proves the extension loads
 and the end-to-end test passes on the oldest PHPStan the constraint allows.
 
+**One CI job runs the suite on Windows**, at the floor PHP with current dependencies. The
+generator derives class names from file paths and the loader matches an analysed file against
+an add-on's directory; both compared with `/` only, and from 0.11.1 to 1.3.1 `generate` wrote
+an empty alias stub on Windows with every job green, until a user reported it. Nothing here can
+run Windows locally, so that job is the only check: a test helper that builds a path states it
+as `realpath()` does, and the end-to-end test starts PHPStan with `proc_open()` and an argument
+list, not a shell line.
+
 ## Git
 
 Commit freely; never push.
