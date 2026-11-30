@@ -48,6 +48,20 @@ class Manager
     }
 
     /**
+     * @template T of Entity
+     *
+     * @param class-string<T> $shortName
+     * @param array $ids
+     * @param array|string $with
+     *
+     * @return AbstractCollection<T>
+     */
+    public function findByIds($shortName, array $ids, $with = null)
+    {
+        return new ArrayCollection([]);
+    }
+
+    /**
      * @template T of Finder
      *
      * @param class-string<T> $shortName

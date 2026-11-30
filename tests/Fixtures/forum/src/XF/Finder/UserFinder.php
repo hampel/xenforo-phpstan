@@ -7,8 +7,9 @@ namespace XF\Finder;
  */
 class UserFinder extends \XF\Mvc\Entity\Finder
 {
-    public function isValidUser(): bool
+    // As XenForo declares it: the finder returned, with no return type.
+    public function isValidUser($recentlyActive = false)
     {
-        return true;
+        return $this;
     }
 }

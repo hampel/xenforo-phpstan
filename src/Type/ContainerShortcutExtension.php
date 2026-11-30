@@ -12,7 +12,8 @@ use PHPStan\Type\Type;
 
 /**
  * $this->repository('Vendor\AddOn:Name'), and the other shortcuts, typed from the identifier.
- * Registered once per class in ShortcutTypes::METHODS - extension.neon names each.
+ * Registered once per class in ShortcutTypes::METHODS - extension.neon names each. A method in
+ * ShortcutTypes::COLLECTIONS answers a collection of the entity named.
  */
 final class ContainerShortcutExtension implements DynamicMethodReturnTypeExtension
 {
@@ -33,7 +34,10 @@ final class ContainerShortcutExtension implements DynamicMethodReturnTypeExtensi
 
     public function isMethodSupported(MethodReflection $methodReflection): bool
     {
-        return isset(ShortcutTypes::METHODS[$this->className][$methodReflection->getName()]);
+        $name = $methodReflection->getName();
+
+        return isset(ShortcutTypes::METHODS[$this->className][$name])
+            || ShortcutTypes::collectionKind($this->className, $name) !== null;
     }
 
     public function getTypeFromMethodCall(MethodReflection $methodReflection, MethodCall $methodCall, Scope $scope): ?Type
@@ -43,8 +47,14 @@ final class ContainerShortcutExtension implements DynamicMethodReturnTypeExtensi
             return null;
         }
 
+        $argument = $scope->getType($args[0]->value);
+        $collection = ShortcutTypes::collectionKind($this->className, $methodReflection->getName());
+        if ($collection !== null) {
+            return $this->types->collectionFor($collection, $argument, $scope->getFile());
+        }
+
         [$kind, $nullable] = ShortcutTypes::METHODS[$this->className][$methodReflection->getName()];
 
-        return $this->types->typeFor($kind, $nullable, $scope->getType($args[0]->value), $scope->getFile());
+        return $this->types->typeFor($kind, $nullable, $argument, $scope->getFile());
     }
 }

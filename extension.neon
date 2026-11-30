@@ -108,14 +108,14 @@ parameters:
         # extendClass() is here for the other half of the same annotation: the class it is
         # given is usually a name held in a column or a variable, which is a string.
         -
-            message: '#^Parameter \#1 \$\w+ of (?:static )?method XF(?:\\[\w\\]+)?::(?:find|findOne|findCached|finder|getFinder|repository|getRepository|service|data|plugin|create|instantiateEntity|getBehavior|assertRecordExists|assertRecordExistsByUnique|assertViewableRecord|assertViewableApiRecord|job|searcher|filterer|auth|helper|validator|criteria|notifier|extendClass)\(\) expects class-string<[^>]+>, (?:non-falsy-string|non-empty-string|literal-string|string|\x27[^\x27]*\x27) given\.$#'
+            message: '#^Parameter \#1 \$\w+ of (?:static )?method XF(?:\\[\w\\]+)?::(?:find|findOne|findCached|findByIds|finder|getFinder|repository|getRepository|service|data|plugin|create|instantiateEntity|getBehavior|assertRecordExists|assertRecordExistsByUnique|assertViewableRecord|assertViewableApiRecord|job|searcher|filterer|auth|helper|validator|criteria|notifier|extendClass)\(\) expects class-string<[^>]+>, (?:non-falsy-string|non-empty-string|literal-string|string|\x27[^\x27]*\x27) given\.$#'
             identifier: argument.type
             # An add-on that passes ::class everywhere has nothing for this to match.
             reportUnmatched: false
         # The same calls at level 6, where PHPStan also reports that the identifier does not
         # bind T. The return type is supplied by the extensions below regardless.
         -
-            message: '#^Unable to resolve the template type T in call to (?:(?:static )?method )+XF(?:\\[\w\\]+)?::(?:find|findOne|findCached|finder|getFinder|repository|getRepository|service|data|plugin|create|instantiateEntity|getBehavior|assertRecordExists|assertRecordExistsByUnique|assertViewableRecord|assertViewableApiRecord|job|searcher|filterer|auth|helper|validator|criteria|notifier)\(\)$#'
+            message: '#^Unable to resolve the template type T in call to (?:(?:static )?method )+XF(?:\\[\w\\]+)?::(?:find|findOne|findCached|findByIds|finder|getFinder|repository|getRepository|service|data|plugin|create|instantiateEntity|getBehavior|assertRecordExists|assertRecordExistsByUnique|assertViewableRecord|assertViewableApiRecord|job|searcher|filterer|auth|helper|validator|criteria|notifier)\(\)$#'
             identifier: argument.templateType
             reportUnmatched: false
 
@@ -219,6 +219,26 @@ services:
     # that declares its own return type is left alone.
     -
         class: Hampel\XenForo\PHPStan\Type\ActionReplyExtension
+        tags:
+            - phpstan.broker.dynamicMethodReturnTypeExtension
+            - phpstan.broker.dynamicStaticMethodReturnTypeExtension
+        arguments:
+            className: XF\Mvc\Controller
+
+    # The conditions XenForo's own finders add, isValidUser() and the rest, return the finder
+    # and declare nothing; the list is the extension's, read from XenForo.
+    -
+        class: Hampel\XenForo\PHPStan\Type\FinderConditionExtension
+        tags:
+            - phpstan.broker.dynamicMethodReturnTypeExtension
+        arguments:
+            className: XF\Mvc\Entity\Finder
+
+    # A core controller's *SaveProcess() builds a form action and returns it, undeclared: what an
+    # extension's `$form = parent::userSaveProcess($user)` reads. Only a method XenForo's own
+    # controllers declare, and not the few that are handed the form and return nothing.
+    -
+        class: Hampel\XenForo\PHPStan\Type\SaveProcessExtension
         tags:
             - phpstan.broker.dynamicMethodReturnTypeExtension
             - phpstan.broker.dynamicStaticMethodReturnTypeExtension

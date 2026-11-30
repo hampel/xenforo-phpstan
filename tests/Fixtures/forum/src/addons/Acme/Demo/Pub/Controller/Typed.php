@@ -712,9 +712,9 @@ class Typed extends AbstractController
         // XenForo 2.3 hands back a finder for an entity's class name as it does for the
         // identifier, which its class-string of a finder cannot say: the entity's own finder
         // where it has one, even within the add-on that extends the entity.
-        $this->takesBool($this->finder(\XF\Entity\User::class)->isValidUser());
+        $this->finder(\XF\Entity\User::class)->isValidUser();
         $this->takesUsers($this->finder(\XF\Entity\User::class)->fetch());
-        $this->takesBool($this->app()->finder(\XF\Entity\User::class)->isValidUser());
+        $this->app()->finder(\XF\Entity\User::class)->isValidUser();
 
         // An entity with no finder class gets the generic finder of that entity.
         $this->takesNode($this->finder(\XF\Entity\Node::class)->where('node_id', 1)->fetchOne());   // ERROR: no row is null
@@ -906,6 +906,33 @@ class Typed extends AbstractController
 
     private function takesExpression(\XF\Mvc\Entity\FinderExpression $value): void
     {
+    }
+
+    /**
+     * Entities by id through the manager, a core finder's own condition in a chain, and the
+     * form action a core save process builds, which an extension adds its steps to.
+     */
+    public function idsFindersAndSaveProcesses(): \XF\Pub\Controller\AccountController
+    {
+        $users = $this->app()->em()->findByIds('XF:User', [1, 2]);
+        $this->takesUsers($users);
+        foreach ($users as $user) {
+            $this->takesString($user->username);
+        }
+
+        $this->takesUsers($this->finder('XF:User')->isValidUser()->where('user_id', 1)->fetch());
+        $this->takesEntityOrNull($this->finder('XF:User')->isValidUser(true)->order('username')->fetchOne());
+
+        return new class () extends \XF\Pub\Controller\AccountController {
+            protected function emailSaveProcess(User $visitor): \XF\Mvc\FormAction
+            {
+                $form = parent::emailSaveProcess($visitor);
+                $this->customFieldsSaveProcess($form, 'contact');
+                $this->customFieldsSaveProcess($form, 'personal')->run();     // ERROR: handed the form, it returns nothing
+
+                return $form->setup(static fn (): bool => true);
+            }
+        };
     }
 
     private function takesReroute(\XF\Mvc\Reply\Reroute $value): void

@@ -71,7 +71,10 @@ src/
                         ContainerReturnTypeExtension (container() with no key is the container,
                         and a read by key is what the add-on declared), ContainerKeys (the
                         declared map, each value a PHPDoc type);
-                        FuncReturnTypeExtension (a template function's escaped result is a string)
+                        FuncReturnTypeExtension (a template function's escaped result is a string);
+                        SaveProcessExtension (a core controller's *SaveProcess() returns the
+                        form action); FinderConditionExtension (a core finder's own condition
+                        returns the finder it was called on)
 tests/Fixtures/forum/   the stand-in XenForo install
 ```
 
@@ -214,6 +217,25 @@ tests/Fixtures/forum/   the stand-in XenForo install
   `ResourceIcon::actionUpload()` returns nothing. The second registration of
   `ActionReplyExtension`, on `AbstractPlugin`, therefore answers only for a method whose
   declaring class is in that namespace; re-read the plugins when XenForo adds one.
+- **A core finder's conditions are typed by a list in an extension, not by a stub.** All 62
+  undeclared methods under `XF\Finder` that return `$this` in 2.3.13 are named in
+  `FinderConditionExtension::METHODS`, by declaring class, and answered with the type they were
+  called on. A stub was written first and the validator refused it: a finder class in a stub
+  must restate `@extends Finder<Entity>`, a docblock replaces XenForo's, and each entity named
+  must then be declared in a stub too, twenty of them. The list is a reading, as the plugin
+  actions are; re-read `src/XF/Finder` when XenForo adds a finder.
+- **A core save process is typed by what distinguishes the three that are not one.** 67 of the
+  70 `*SaveProcess()` methods in 2.3.13's controllers build and return the form action; the
+  other three take it as their first parameter and return nothing. `SaveProcessExtension`
+  answers `FormAction` for a method a class under `XF\Admin\Controller`, `XF\Pub\Controller` or
+  `XF\Api\Controller` declares with no return type, unless its first parameter is a
+  `FormAction`. Declined as a rule on 2026-10-24 and taken on 2026-11-30, when a third adopter
+  met it.
+- **`findByIds()` answers a collection of the core entity, not the add-on's own extension.**
+  Every other shortcut returns the analysing add-on's extension; XenForo declares the
+  collection's template without variance, so a collection of the extension is not a collection
+  of the core entity, and the fixture add-on's own `AbstractCollection<User>` parameter refused
+  it. `typeFor()` is untouched; `collectionFor()` is separate.
 - **A filter result is typed from the filter string alone, because the filterer casts.**
   `XF\InputFilterer::filter()` returns the named type whatever the input was, so the result does
   not depend on data; `num` is `float|int` because the body does `strval($value) + 0`. The
@@ -318,8 +340,8 @@ tests/Fixtures/forum/   the stand-in XenForo install
   from 0.10.1 every run on a 2.3.0 forum stopped before analysing anything, reported from a
   sandbox on 2026-11-30. The copy is byte for byte and carries no header, so an unchanged
   forum leaves it unchanged. The fixture cannot reproduce the wrong winner - its one hint loses
-  to core either way - so the forum is the check for that line; the fixture proves the real class is in force
-  and that the hint works as a stub. **PHPStan reads `@property` lines, from a docblock or a
+  to core either way - so the forum is the check for that line; the fixture proves the real
+  class is in force and that the hint works as a stub. **PHPStan reads `@property` lines, from a docblock or a
   stub, only on a class that allows dynamic properties**: `__get()` or `#[\AllowDynamicProperties]`.
   XenForo's `Options` has the attribute, the fixture's did not, and the stub recipe did nothing in
   the fixture until it did.

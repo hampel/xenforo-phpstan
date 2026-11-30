@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.2.0 (2026-11-30)
+
+- `$em->findByIds('XF:Thread', $ids)` is typed as a collection of the entity named, and its
+  identifier is no longer reported against the `class-string` annotation at level 5 or as an
+  unresolved template type at level 6. It was missing from the shortcuts the package covers.
+  An ignore written for either report is now unmatched. Reported by an adopter
+- The conditions XenForo's own finders add, `isValidUser()`, `inForum()`, `skipIgnored()` and
+  59 more, return the finder they were called on, so a chain keeps its entity at level 7 and
+  above
+- A core controller's `*SaveProcess()` returns a `FormAction`, through `$this->` and
+  `parent::`, so `$form = parent::userSaveProcess($user)` in a controller extension is typed.
+  The three that are handed the form and return nothing are left alone
+- README: an entity's class given to a finder shortcut is XenForo 2.3's behaviour; an add-on
+  with a 2.2 floor keeps the identifier form
+
 ## 1.1.0 (2026-11-30)
 
 - An entity structure's `$shortName` is a string, its `$contentType` a string or null, and its

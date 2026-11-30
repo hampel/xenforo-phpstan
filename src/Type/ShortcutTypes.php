@@ -94,6 +94,34 @@ final class ShortcutTypes
     ];
 
     /**
+     * The methods that answer a collection of the entity named, by the class that declares
+     * them. findByIds() carries the same class-string annotation as find().
+     *
+     * @var array<string, array<string, string>>
+     */
+    public const COLLECTIONS = [
+        'XF\Mvc\Entity\Manager' => [
+            'findByIds' => Shortcut::ENTITY,
+        ],
+    ];
+
+    /**
+     * The kind a collection method of this class answers, or null where it is not one.
+     */
+    public static function collectionKind(string $className, string $method): ?string
+    {
+        foreach (self::COLLECTIONS as $class => $methods) {
+            if ($class === $className) {
+                return $methods[$method] ?? null;
+            }
+        }
+
+        return null;
+    }
+
+    private const COLLECTION = 'XF\Mvc\Entity\AbstractCollection';
+
+    /**
      * An entity with no finder class of its own gets the generic one - Manager::getFinder()
      * falls back the same way.
      */
@@ -156,6 +184,34 @@ final class ShortcutTypes
         $type = TypeCombinator::union(...$types);
 
         return $nullable ? TypeCombinator::addNull($type) : $type;
+    }
+
+    /**
+     * A collection of the entity an identifier names, or null to leave PHPStan's own answer
+     * standing: a class name, which XenForo's annotation types, or an unknown identifier. The
+     * core entity even within the add-on that extends it, unlike a single entity: XenForo
+     * declares the collection's template without variance, so a collection of the extension
+     * would not pass where the add-on declares a collection of the core entity.
+     */
+    public function collectionFor(string $kind, Type $argument, string $file): ?Type
+    {
+        $strings = $argument->getConstantStrings();
+        if ($strings === []) {
+            return null;
+        }
+
+        $types = [];
+        foreach ($strings as $string) {
+            $class = Shortcut::classFor($string->getValue(), $kind);
+            $named = $class === null ? null : $this->classNamed($class, $kind);
+            if ($named === null) {
+                return null;
+            }
+
+            $types[] = new GenericObjectType(self::COLLECTION, [new ObjectType($named)]);
+        }
+
+        return TypeCombinator::union(...$types);
     }
 
     /**

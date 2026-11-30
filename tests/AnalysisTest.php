@@ -175,6 +175,8 @@ final class AnalysisTest extends TestCase
             'Typed.php:837 Parameter #1 $value of method Acme\Demo\Pub\Controller\Typed::takesInt() expects int, string given.',
             // One upload asked for is null or false where no file came.
             'Typed.php:852 Parameter #1 $value of method Acme\Demo\Pub\Controller\Typed::takesUpload() expects XF\Http\Upload, XF\Http\Upload|false|null given.',
+            // A core save process that is handed the form returns nothing, and is not typed.
+            'Typed.php:931 Cannot call method run() on mixed.',
         ], $messages);
     }
 

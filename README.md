@@ -478,6 +478,11 @@ helpers, validators, criteria and notifiers, and a controller's `assertRecordExi
 and the argument itself is no longer reported against the `class-string` annotation at level 5,
 or as an unresolved template type at level 6.
 
+`$this->em()->findByIds('XF:Thread', $ids)` is typed as a collection of the entity named, so a
+`foreach` over it yields threads. It is a collection of the core entity even within the add-on
+that extends it: XenForo declares the collection's template without variance, and a collection of
+the extension would not pass where the add-on declares one of the core entity.
+
 `extendClass()` carries the same annotation and is ignored the same way when it is given a
 string: the class it extends is usually a name read from a column or held in a variable.
 
@@ -499,6 +504,11 @@ annotation asks for the class of a finder, so the result was a bare `Finder` yie
 entities, and within the add-on that extends the entity it was typed as the entity itself. It is
 typed as the identifier form is: the entity's finder class where it has one, and the generic
 `Finder` of that entity where it has none, so `fetch()` and a `foreach` yield the entity.
+**That is XenForo 2.3's behaviour, whoever owns the entity.** An adopter with a 2.2 floor read
+2.2.19's `Manager::getFinder()` as taking a name with no colon to be the finder class itself, so
+an entity's class given to `finder()` or `findByIds()` builds the entity as a finder there, and a
+suite run on 2.3 passes; that reading has not been run here. An add-on that supports 2.2 keeps
+the identifier form for these calls.
 
 `$app->container()` with no key is the container itself, `XF\Container`. XenForo documents the
 method as `Container|mixed`, which PHPStan reads as `mixed` on both paths, so an add-on that
@@ -685,6 +695,26 @@ warning or delete plugin returning `parent::actionWarn()` is a reply too. Nothin
 of a plugin as the dispatcher does of a controller, so it is claimed only of a method a class
 under `XF\ControllerPlugin` declares, each read from 2.3.13; a plugin of another add-on, or of
 the add-on's own, declares its return or stays `mixed`.
+
+### Save processes
+
+A core controller's save process, `userSaveProcess()` and its like, builds a form action, fills
+it and returns it, with no declared return type: 67 of the 70 in 2.3.13. So
+`$form = parent::userSaveProcess($user)` in a controller extension, the line every added field
+starts from, was `mixed`, and so was each step added to it. A `*SaveProcess()` method declared
+by a controller under `XF\Admin\Controller`, `XF\Pub\Controller` or `XF\Api\Controller` is typed
+`FormAction`, through `$this->` and `parent::`. The other three, the custom field processes, are
+handed the form as their first parameter and return nothing; they are told apart by that
+parameter and left alone, as is a save process another add-on or the add-on itself declares.
+
+### Finder conditions
+
+The conditions XenForo's own finders add, `isValidUser()`, `inForum()`, `skipIgnored()`,
+`newerThan()` and the rest, return the finder and declare nothing, so the next call in a chain
+was on `mixed` at level 7 and above. The 62 of them under `XF\Finder` in 2.3.13, each read to
+return `$this` on every path, are typed as the finder they were called on, which keeps the
+entity through to `fetch()`. A finder of another add-on, or the add-on's own, declares
+`@return static` or stays `mixed`.
 
 ### Request input
 
