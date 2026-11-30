@@ -19,14 +19,47 @@ final class GeneratorTest extends TestCase
         }
     }
 
-    public function testItWritesTheThreeFilesExtensionNeonReads(): void
+    public function testItWritesTheFourFilesExtensionNeonReads(): void
     {
         [$this->out, $summary] = Fixture::generate();
 
         $this->assertFileExists($this->out . '/' . Generator::ALIASES_STUB);
         $this->assertFileExists($this->out . '/' . Generator::EXTENSIONS_STUB);
         $this->assertFileExists($this->out . '/' . Generator::CLASSES);
+        $this->assertFileExists($this->out . '/' . Generator::OPTIONS);
         $this->assertSame(2031370, $summary->versionId);
+    }
+
+    public function testTheOptionsFileIsTheForumsOwn(): void
+    {
+        // PHPStan is told to scan this file for XF\Options, so it has to be XenForo's class
+        // and nothing else: the forum's file, byte for byte.
+        [$this->out, $summary] = Fixture::generate();
+
+        $this->assertTrue($summary->optionsClass);
+        $this->assertFileEquals(Fixture::forum() . '/src/XF/Options.php', $this->out . '/' . Generator::OPTIONS);
+    }
+
+    public function testAForumWithNoOptionsClassGetsAFileThatDeclaresNothing(): void
+    {
+        // XenForo 2.3.0 has no src/XF/Options.php. PHPStan stops on a scan file that does not
+        // exist, so the file is written all the same, and it must parse and declare no class.
+        $forum = Fixture::forumWithout('src/XF/Options.php');
+        $this->out = Fixture::temp('generated');
+
+        try {
+            $summary = (new Generator($forum))->generate($this->out);
+        } finally {
+            Fixture::remove($forum);
+        }
+
+        $file = $this->out . '/' . Generator::OPTIONS;
+        $this->assertFalse($summary->optionsClass);
+        $this->assertFileExists($file);
+        $this->assertStringNotContainsString('class', preg_replace('#^//.*$#m', '', (string) file_get_contents($file)) ?? '');
+
+        exec(sprintf('%s -l %s 2>&1', escapeshellarg(PHP_BINARY), escapeshellarg($file)), $output, $status);
+        $this->assertSame(0, $status, implode("\n", $output));
     }
 
     public function testTheAliasStubDeclaresEachLegacyNameAsASubclassOfTheRenamedClass(): void

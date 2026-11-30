@@ -29,12 +29,19 @@ use RuntimeException;
  * methods an installed add-on's extensions add are reachable from any other add-on. So the hint
  * is regenerated here for every class extension the install declares, from the committed
  * _data/class_extensions.xml files - no database.
+ *
+ * And XF\Options has to be named to PHPStan as one file, because every add-on's option hint
+ * declares an empty class of that name and the directory scan does not settle on XenForo's. A
+ * file PHPStan is told to scan must exist, and XenForo 2.3.0 has no such class, so the file
+ * named is one written here: the forum's own src/XF/Options.php where it has one, and a file
+ * that declares nothing where it does not.
  */
 final class Generator
 {
     public const ALIASES_STUB = 'legacy-aliases.stub.php';
     public const EXTENSIONS_STUB = 'class-extensions.stub.php';
     public const CLASSES = 'classes.php';
+    public const OPTIONS = Classes::OPTIONS;
 
     /**
      * A runtime alias need not be a declarable class name: 43 of XenForo 2.3.13's strip to
@@ -174,6 +181,13 @@ final class Generator
             throw new RuntimeException(sprintf('Could not create %s.', $out));
         }
 
+        // XenForo's own file, byte for byte, where the forum has one.
+        $source = $this->root . '/src/XF/Options.php';
+        $options = is_file($source) ? @file_get_contents($source) : null;
+        if ($options === false) {
+            throw new RuntimeException(sprintf('Could not read %s.', $source));
+        }
+
         $files = [
             $out . '/' . self::ALIASES_STUB => $aliasStub->render([
                 ...$header,
@@ -190,6 +204,11 @@ final class Generator
                 'aliases' => $aliases,
                 'extensions' => $map,
             ], true) . ";\n",
+            $out . '/' . self::OPTIONS => $options ?? "<?php\n\n// " . implode("\n// ", [
+                ...$header,
+                'This XenForo has no src/XF/Options.php: its options are a plain ArrayObject, so',
+                'there is no XF\\Options class to declare and this file declares nothing.',
+            ]) . "\n",
         ];
 
         // Written only when something other than the date differs, so that running this in
@@ -214,6 +233,7 @@ final class Generator
             extendedClasses: count($map),
             inactiveExtensions: $inactive,
             fakeBaseExtensions: $fakeBased,
+            optionsClass: $options !== null,
             written: $written,
             generated: $generated,
         );

@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+`composer require --dev hampel/xenforo-phpstan:^0.12`, then `vendor/bin/xenforo-phpstan generate`
+once per forum. Until it has run, PHPStan stops with `Scanned file
+.../internal_data/phpstan/xf-options.php does not exist`, and `generate --check` says so first.
+
+- PHPStan runs against a XenForo 2.3.0 forum. The fragment named the forum's
+  `src/XF/Options.php` to PHPStan, which 2.3.0 does not have, and a scan file that does not
+  exist stops the run before anything is analysed. `generate` now writes a fourth file,
+  `xf-options.php`: the forum's own class, byte for byte, or a file that declares nothing where
+  the forum has none, and the fragment names that
+- The generated set keeps its format, so add-ons on an earlier release that share the forum go
+  on reading it after one on 0.12 has regenerated
+
 ## 0.11.16 (2026-11-30)
 
 - A `FormAction`'s steps return the action, so a chain such as

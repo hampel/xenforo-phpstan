@@ -38,6 +38,26 @@ final class Fixture
         return [$out, (new Generator(self::forum()))->generate($out)];
     }
 
+    /** A copy of the stand-in forum with one file left out, for the caller to remove. */
+    public static function forumWithout(string $relative): string
+    {
+        $copy = self::temp('forum');
+        $source = self::forum();
+
+        /** @var iterable<string, \SplFileInfo> $files */
+        $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($source, \FilesystemIterator::SKIP_DOTS), \RecursiveIteratorIterator::SELF_FIRST);
+        foreach ($files as $file) {
+            $path = substr($file->getPathname(), strlen($source) + 1);
+            if ($path === $relative) {
+                continue;
+            }
+
+            $file->isDir() ? mkdir($copy . '/' . $path, 0775, true) : copy($file->getPathname(), $copy . '/' . $path);
+        }
+
+        return $copy;
+    }
+
     public static function remove(string $dir): void
     {
         /** @var iterable<string, \SplFileInfo> $files */

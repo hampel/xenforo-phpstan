@@ -137,10 +137,11 @@ Packagist, for add-ons developed inside a XenForo 2 install. It has three parts.
 **A configuration fragment** that your `phpstan.neon` includes. It scans the forum without
 analysing it, with the exclusions above, and registers everything else here.
 
-**A generator** that reads the forum once and writes three files into
+**A generator** that reads the forum once and writes four files into
 `internal_data/phpstan/`: a stub declaring every legacy class name the forum aliases, as a
 subclass of the renamed class; a stub declaring the `XFCP_` parent of every class extension of
-every installed add-on; and a map of those extensions that the rest reads. It asks the forum
+every installed add-on; a map of those extensions that the rest reads; and a copy of the forum's
+`XF\Options` class for PHPStan to scan. It asks the forum
 rather than guessing from filenames, by booting XenForo's autoloader and calling
 `\XF::getAliasForClass()` for each class file, so it never invents a name XenForo does not alias
 and never misses one of the ten suffixes XenForo abbreviates. It connects to nothing and executes

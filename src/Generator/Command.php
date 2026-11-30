@@ -104,6 +104,11 @@ final class Command
             $summary->fakeBaseExtensions > 0 ? sprintf(', %d on a class the forum does not have', $summary->fakeBaseExtensions) : '',
         ));
         fwrite($stdout, sprintf("  %s\n", Generator::CLASSES));
+        fwrite($stdout, sprintf(
+            "  %s: %s\n",
+            Generator::OPTIONS,
+            $summary->optionsClass ? "the forum's XF\\Options class" : 'empty, this XenForo has no XF\\Options class',
+        ));
         fwrite($stdout, $summary->written
             ? sprintf("written to %s\n", $out)
             : sprintf("unchanged at %s, generated %s\n", $out, $summary->generated));

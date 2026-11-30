@@ -55,7 +55,7 @@ stubs/                  PHPDoc stubs: return types XenForo leaves undeclared, an
 bin/xenforo-phpstan     the generator's entry point
 src/
   Classes.php           loads the generated map, lazily; refuses a stale one by versionId
-  Generator/            Generator (boots XF, walks the forum, writes three files), Command (argv),
+  Generator/            Generator (boots XF, walks the forum, writes four files), Command (argv),
                         ClassExtension (one XML line), Stub (grouped declarations), Summary
   Reflection/           ClassExtensionMethodsExtension and ClassExtensionPropertiesExtension -
                         the methods, columns and relations class extensions add;
@@ -226,6 +226,13 @@ tests/Fixtures/forum/   the stand-in XenForo install
   measured on a copy of the fixture, where the second run restored the cache and nothing under
   it was analysed: the dot-directory exclusion already covers it. The fragment was not tried as
   the place for it; the directory is the add-on's to ignore and to strip from a build.
+- **The fourth generated file came without a new format.** The set is per forum and read by
+  every add-on there, each on whatever release of this package it has locked. A format bump would
+  have made the day one add-on regenerated a flag day for the rest, whose loaders refuse a
+  format they do not know; an extra file is ignored by a release that does not name it, and its
+  generator, run later, leaves the file where it is. The cost is the other direction only: a
+  0.12 add-on on a set nobody has regenerated meets PHPStan's own "Scanned file ... does not
+  exist", and `generate --check` says the same with the command to run.
 - **A stale generated set is refused, not tolerated.** It fails as a flood of undefined-method
   errors naming renamed classes, which reads as the add-on being broken. `Classes` compares the
   recorded `versionId` with the forum's `src/XF.php` on first use and throws with the command to
@@ -305,9 +312,13 @@ tests/Fixtures/forum/   the stand-in XenForo install
   `@property` lines. On a forum with 26 of them the class in force had no `ArrayObject` methods,
   and under a `phpVersion` below 80100, where PHPStan's symbol scan changes mode, it was the
   analysed add-on's own hint; which declaration wins, and why the floor moves it, was measured on
-  2026-10-24 and not derived. `scanFiles` names the real file, which PHPStan consults before any
-  directory. The fixture cannot reproduce the wrong winner - its one hint loses to core either
-  way - so the forum is the check for that line; the fixture proves the real class is in force
+  2026-10-24 and not derived. `scanFiles` names the real class, which PHPStan consults before any
+  directory, as the generator's copy of the forum's file since 0.12.0: XenForo 2.3.0 has no
+  `src/XF/Options.php`, a missing scan file is fatal and NEON has no optional form for one, so
+  from 0.10.1 every run on a 2.3.0 forum stopped before analysing anything, reported from a
+  sandbox on 2026-11-30. The copy is byte for byte and carries no header, so an unchanged
+  forum leaves it unchanged. The fixture cannot reproduce the wrong winner - its one hint loses
+  to core either way - so the forum is the check for that line; the fixture proves the real class is in force
   and that the hint works as a stub. **PHPStan reads `@property` lines, from a docblock or a
   stub, only on a class that allows dynamic properties**: `__get()` or `#[\AllowDynamicProperties]`.
   XenForo's `Options` has the attribute, the fixture's did not, and the stub recipe did nothing in

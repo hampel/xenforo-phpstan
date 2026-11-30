@@ -28,11 +28,12 @@ composer require --dev hampel/xenforo-phpstan
 vendor/bin/xenforo-phpstan generate
 ```
 
-`generate` reads the forum the add-on sits in and writes three files into
+`generate` reads the forum the add-on sits in and writes four files into
 `<forum>/internal_data/phpstan/`: a stub declaring every legacy class name the forum aliases, a
-stub declaring the `XFCP_` parent of every class extension the install has, and the map the
-extensions read. **Run it again after upgrading XenForo or changing a class extension** — a stale
-set fails loudly, naming the two versions and this command.
+stub declaring the `XFCP_` parent of every class extension the install has, the map the
+extensions read, and a copy of the forum's `XF\Options` class for PHPStan to scan. **Run it
+again after upgrading XenForo or changing a class extension** — a stale set fails loudly, naming
+the two versions and this command.
 
 The simplest way never to forget is to run it in front of every analysis. It takes a fraction of
 a second (0.2 s on a forum with 963 aliases and 123 class extensions), and it writes nothing when
@@ -181,9 +182,11 @@ add-on in development mode, each declaring an empty `XF\Options` with that add-o
 `@property` lines, so an install declares the class once for real and once per add-on, and the
 declaration PHPStan's directory scan settled on was not XenForo's: `\XF::options()` had none of
 its `ArrayObject` methods, and carried some add-on's options or none depending on the add-on's
-`phpVersion`. The fragment scans `src/XF/Options.php` by name, which PHPStan consults ahead of the
-directories, so the class is the real one everywhere. An add-on then types its own options by
-listing its hint as a stub:
+`phpVersion`. The fragment scans XenForo's own class by name, which PHPStan consults ahead of the
+directories, so the class is the real one everywhere. The file it names is `generate`'s copy of
+`src/XF/Options.php`, because PHPStan stops on a scan file that does not exist and XenForo 2.3.0
+has no such class: there its options are a plain `ArrayObject`, the copy declares nothing, and
+the analysis runs. An add-on then types its own options by listing its hint as a stub:
 
 ```yaml
 parameters:
@@ -391,13 +394,14 @@ extension of it is a subclass.
 PHPStan is told where XenForo's classes are without being asked to report on them:
 `src/XF`, `src/vendor` and `src/addons` are scanned for symbols, `src/XF.php` and `src/utf8.php`
 are read as files because XenForo `require()`s them rather than autoloading them,
-`src/XF/Options.php` is read as a file because every add-on's option hint declares that class
-too, and every add-on's `vendor/`, `_build/` and dot directories are left out of the scan. The
-first matters more than it looks: PHPStan consults a scanned directory before the Composer
-autoloader, so without it an add-on resolves a shared dependency from whichever sibling vendored
-an older release of it. The second is the copy of itself a release build makes under
-`_build/upload/`, which declares every class of that add-on twice while it exists, and aborts
-the run if the build deletes a file as PHPStan reads it. A dot directory is tooling's: a git
+`generate`'s copy of `src/XF/Options.php` is read as a file because every add-on's option hint
+declares that class too, and every add-on's `vendor/`, `_build/` and dot directories are left
+out of the scan. The first matters more than it looks: PHPStan consults a scanned directory
+before the Composer autoloader, so without it an add-on resolves a shared dependency from
+whichever sibling vendored an older release of it. The second is the copy of itself a release
+build makes under `_build/upload/`, which declares every class of that add-on twice while it
+exists, and aborts the run if the build deletes a file as PHPStan reads it. A dot directory is
+tooling's: a git
 worktree checked out under one is a second copy of the whole add-on, possibly from another
 branch. The generator skips the same directories, and any path with a segment that is not a PHP
 identifier, since no class can be autoloaded from one.

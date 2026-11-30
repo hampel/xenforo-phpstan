@@ -46,6 +46,19 @@ final class ClassesTest extends TestCase
         $this->assertNull($classes->extensionOwnedBy('XF\Entity\User', Fixture::forum() . '/src/XF/Entity/User.php'));
     }
 
+    public function testASetWithoutTheOptionsFileIsRefused(): void
+    {
+        // What a release before 0.12.0 wrote: the map and the two stubs. PHPStan itself stops
+        // on the missing scan file; this is the message `generate --check` gives ahead of it.
+        unlink($this->out . '/' . Generator::OPTIONS);
+        $classes = new Classes($this->out . '/' . Generator::CLASSES, Fixture::forum());
+
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('written by a release before 0.12.0');
+
+        $classes->aliases();
+    }
+
     public function testAFileFromAnOlderReleaseIsRefused(): void
     {
         $file = $this->out . '/' . Generator::CLASSES;

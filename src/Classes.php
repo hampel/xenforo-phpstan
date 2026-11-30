@@ -22,6 +22,13 @@ final class Classes
      */
     public const FORMAT = 2;
 
+    /**
+     * The fourth generated file, beside the map: XenForo's XF\Options class for PHPStan to scan.
+     * Added in 0.12.0 without a new format, because the set is per forum and add-ons on an
+     * earlier release read the same map; they ignore a file they do not name.
+     */
+    public const OPTIONS = 'xf-options.php';
+
     /** @var array{xenforo: array{versionId: int, root: string}, generated?: string, aliases: array<string, string>, extensions: array<string, list<array{class: string, addon: string}>>}|null */
     private ?array $data = null;
 
@@ -130,6 +137,17 @@ final class Classes
 
         $data = require $this->file;
         $this->assertGenerated($data);
+
+        // PHPStan is told to scan this file and stops on its own when it is missing, so this is
+        // reached only by `generate --check`, which exists to say so before a run does.
+        $options = dirname($this->file) . '/' . self::OPTIONS;
+        if (! is_file($options)) {
+            throw new RuntimeException(sprintf(
+                'hampel/xenforo-phpstan: %s does not exist. The set was written by a release before 0.12.0. Run `vendor/bin/xenforo-phpstan generate` again against the forum at %s.',
+                $options,
+                $this->root,
+            ));
+        }
 
         $forum = self::forumVersionId($this->root);
         if ($forum !== null && $forum !== $data['xenforo']['versionId']) {

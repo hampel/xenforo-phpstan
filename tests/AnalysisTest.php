@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Hampel\XenForo\PHPStan\Tests;
 
+use Hampel\XenForo\PHPStan\Generator\Generator;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -195,6 +196,32 @@ final class AnalysisTest extends TestCase
         }
 
         $this->assertSame([], $reported);
+    }
+
+    public function testAForumWithNoOptionsClassIsStillAnalysed(): void
+    {
+        // XenForo 2.3.0 has no XF\Options class. Naming the forum's file to PHPStan stopped
+        // every run there with "Scanned file ... does not exist" and no analysis at all; the
+        // generated file is what is named now, and it exists either way.
+        $forum = Fixture::forumWithout('src/XF/Options.php');
+        $generated = Fixture::temp('generated');
+
+        try {
+            (new Generator($forum))->generate($generated);
+            $neon = str_replace(
+                [$this->forum(), $this->generated],
+                [$forum, $generated],
+                $this->addonConfig(),
+            );
+
+            $result = $this->analyse($neon);
+        } finally {
+            Fixture::remove($forum);
+            Fixture::remove($generated);
+        }
+
+        $this->assertArrayHasKey('totals', $result);
+        $this->assertArrayHasKey('files', $result);
     }
 
     public function testWithoutThisPackageTheSameCodeIsAFlood(): void
