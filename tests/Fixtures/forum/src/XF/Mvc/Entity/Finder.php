@@ -29,6 +29,11 @@ class Finder implements \IteratorAggregate
         return '`xf_table`.`' . $column . '`';
     }
 
+    public function escapeLike($value, $format = null)
+    {
+        return '';
+    }
+
     public function quote($value, $type = null)
     {
         return "'" . $value . "'";

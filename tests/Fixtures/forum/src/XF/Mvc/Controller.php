@@ -21,10 +21,25 @@ abstract class Controller
         return $this->request;
     }
 
-    // As XenForo declares it: no types, delegating to the request.
+    /**
+     * As XenForo documents it: the filter is a string, although the request takes an array of
+     * filters there as well.
+     *
+     * @param string|array $key
+     * @param string|null $type
+     * @param mixed $default
+     *
+     * @return mixed
+     */
     public function filter($key, $type = null, $default = null)
     {
         return $this->request()->filter($key, $type, $default);
+    }
+
+    // As XenForo declares it: undocumented.
+    public function buildLinkHash($hash)
+    {
+        return '#__' . $hash;
     }
 
     // As XenForo declares it: the application's method documents the return, this does not.

@@ -17,6 +17,11 @@ abstract class AbstractAdapter
         return new class () extends AbstractStatement {};
     }
 
+    public function escapeLike($data, $format = null)
+    {
+        return '';
+    }
+
     public function quote($data, $type = null)
     {
         return "'" . $data . "'";

@@ -801,6 +801,70 @@ class Typed extends AbstractController
         $this->noPermission($phrase);
     }
 
+    /**
+     * The values a survey of adopters at level max found still undeclared: the configuration,
+     * the directory separator, an entity as an array, the installed add-on, the two escapers,
+     * a link hash, the language's phrase and date, and the request method.
+     */
+    public function surveyed(User $user, \XF\AddOn\AddOn $addOn, \XF\Language $language): void
+    {
+        $this->takesArray($this->app()->config());
+        $this->takesArray(\XF::config());
+        $this->takesString(\XF::$DS);
+        $this->takesArray($user->toArray());
+        $this->takesAddOnEntityOrNull($addOn->getInstalledAddOn());
+        $this->takesString($this->app()->db()->escapeLike('a_b', '?%'));
+        $this->takesString($this->finder('XF:User')->escapeLike('a_b', '%?%'));
+        $this->takesString($this->buildLinkHash('post-1'));
+        $this->takesPhrase($language->phrase('x'));
+        $this->takesString($language->dateTime(0));
+        $this->takesString($this->request()->getRequestMethod());
+        $this->takesString($this->request->getRequestMethod());
+        $this->takesString($this->app()->config('cookie'));   // ERROR: one key is whatever config.php holds
+    }
+
+    /**
+     * filter('name', [...]) is the value under that name through filterArray(), a shape, and
+     * the array is accepted where XenForo documents a string.
+     */
+    public function filterByNameAndArray(): void
+    {
+        $search = $this->filter('search', ['text' => 'str', 'prefix' => 'bool', 'ids' => 'array-uint']);
+        $this->takesString($search['text']);
+        $this->takesBool($search['prefix']);
+        $this->takesIntArray($search['ids']);
+        $this->takesString($this->request()->filter('search', ['text' => 'str'])['text']);
+        $this->takesInt($search['text']);   // ERROR: str is a string
+    }
+
+    /**
+     * One upload asked for is the upload, or null or false where there is none; XenForo's
+     * docblock offers a list as well, which only the second argument gives.
+     */
+    public function uploads(): void
+    {
+        $upload = $this->request->getFile('upload');
+        if ($upload) {
+            $this->takesUpload($upload);
+        }
+        $this->takesUploadOrNull($this->request->getFile('upload', false, false) ?: null);
+        $this->takesUploads($this->request->getFile('uploads', true));
+        $this->takesUpload($this->request->getFile('upload'));   // ERROR: null or false with no file
+    }
+
+    private function takesUpload(\XF\Http\Upload $value): void
+    {
+    }
+
+    private function takesUploadOrNull(?\XF\Http\Upload $value): void
+    {
+    }
+
+    /** @param array<int|string, \XF\Http\Upload> $value */
+    private function takesUploads(array $value): void
+    {
+    }
+
     private function takesFormAction(\XF\Mvc\FormAction $value): void
     {
     }

@@ -70,6 +70,8 @@ final class AnalysisTest extends TestCase
             'Typed.php:485 Parameter #1 $value of method Acme\Demo\Pub\Controller\Typed::takesInt() expects int, string given.',
             // An array read is get(), so it answers with the getter's type, not the raw column's.
             'Typed.php:766 Parameter #1 $value of method Acme\Demo\Pub\Controller\Typed::takesInt() expects int, string|XF\Phrase given.',
+            // filter('name', [...]) is a shape, so a key filtered as str is a string.
+            'Typed.php:837 Parameter #1 $value of method Acme\Demo\Pub\Controller\Typed::takesInt() expects int, string given.',
             // Container keys the add-on declared, read inside its sub-container: its own keys
             // through $this->container and through itself as an array, the application's
             // through the parent. An undeclared key, and its own key asked of the parent, are not here.
@@ -113,7 +115,7 @@ final class AnalysisTest extends TestCase
     {
         // The controller that uses every member stubs/core.stub types, alone, at level max:
         // each call passes the result where only the stubbed type is accepted, so a stub that
-        // is missing or wrong is a report here. Twenty-three lines are wrong on purpose.
+        // is missing or wrong is a report here. Twenty-six lines are wrong on purpose.
         $neon = str_replace('level: 5', 'level: max', $this->addonConfig());
         $neon = preg_replace('#^(\s+)paths:\n(?:\1\s+- .*\n)+#m', "\\1paths:\n\\1    - {$this->addon()}/Pub/Controller/Typed.php\n", $neon);
 
@@ -166,6 +168,12 @@ final class AnalysisTest extends TestCase
             'Typed.php:766 Parameter #1 $value of method Acme\Demo\Pub\Controller\Typed::takesInt() expects int, string|XF\Phrase given.',
             // A stored value by a name the entity does not declare is left undeclared.
             'Typed.php:779 Parameter #1 $value of method Acme\Demo\Pub\Controller\Typed::takesString() expects string, mixed given.',
+            // One configuration key is whatever config.php holds; only the whole array is typed.
+            'Typed.php:823 Parameter #1 $value of method Acme\Demo\Pub\Controller\Typed::takesString() expects string, mixed given.',
+            // filter('name', [...]) is a shape, so a key filtered as str is a string.
+            'Typed.php:837 Parameter #1 $value of method Acme\Demo\Pub\Controller\Typed::takesInt() expects int, string given.',
+            // One upload asked for is null or false where no file came.
+            'Typed.php:852 Parameter #1 $value of method Acme\Demo\Pub\Controller\Typed::takesUpload() expects XF\Http\Upload, XF\Http\Upload|false|null given.',
         ], $messages);
     }
 

@@ -17,7 +17,8 @@ use PHPStan\Type\TypeCombinator;
 
 /**
  * What a request filter returns, from the filter named in the call: `$this->filter('id', 'uint')`
- * is an int, `filter(['name' => 'str', 'ids' => 'array-uint'])` an array shape. Read from
+ * is an int, `filter(['name' => 'str', 'ids' => 'array-uint'])` an array shape, as is
+ * `filter('search', ['text' => 'str'])`. Read from
  * XF\InputFilterer in 2.3.13, which casts the value to the named type whatever came in, so the
  * result depends on the filter string alone: a `?` prefix lets null through, options follow a
  * comma, and `array-<type>` filters each element. Anything else answers null and the call keeps
@@ -43,6 +44,22 @@ final class FilterTypes
             }
 
             return $shapes === [] ? null : TypeCombinator::union(...$shapes);
+        }
+
+        // filter('name', [...]): the value under that name through filterArray().
+        $arrays = $type->getConstantArrays();
+        if ($arrays !== []) {
+            $shapes = [];
+            foreach ($arrays as $filters) {
+                $shape = self::shapeOf($filters->getKeyTypes(), $filters->getValueTypes());
+                if ($shape === null) {
+                    return null;
+                }
+
+                $shapes[] = $shape;
+            }
+
+            return TypeCombinator::union(...$shapes);
         }
 
         $specs = $type->getConstantStrings();

@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.11.15 (2026-11-30)
+
+- `filter('name', [...])`, an array of filters given for one name, is an array shape as
+  `filter([...])` has been since 0.7.0, on the controller and the request
+- `Controller::filter()`'s `$type` is corrected to take that array: XenForo documents a string,
+  and the request the call is passed to hands an array to `filterArray()`
+- Typed where XenForo leaves them undeclared: `XF::$DS`, `config()` with no key on `XF` and
+  `XF\App` (one key's value stays `mixed`), `Entity::toArray()`, `AddOn::getInstalledAddOn()`,
+  `escapeLike()` on the adapter and the finder, the controller's `$request` and
+  `buildLinkHash()`, `Language::phrase()` and `dateTime()`, and `Request::getRequestMethod()`
+- `Request::getFile()` is corrected from XenForo's upload-or-list: one upload asked for is the
+  upload, null or false, and `$multiple` gives the list. Typing the controller's `$request`
+  brought XenForo's docblock into force, which reported a single upload passed on as a list
+
 ## 0.11.14 (2026-11-30)
 
 - `$entity->getExistingValue('column')` and `getPreviousValue('column')` are typed as

@@ -532,7 +532,10 @@ and its two alias maps, `Controller::formAction()`, the account controller's
 `accountDetailsSaveProcess()` and `preferencesSaveProcess()`, `Request::getIp()`, the templater's
 `callMacro()` and `callAdsMacro()` and the form helpers it leaves undeclared, `formRow()`,
 `formTextBoxRow()`, `formSelectRow()` and the rest, which an option renderer returns, a spam
-provider's `$app`, the finder's `columnSqlName()` and `quote()`, `Structure`'s `$table`, and
+provider's `$app`, the finder's `columnSqlName()` and `quote()`, `Structure`'s `$table`,
+`XF::$DS`, `config()` with no key, `Entity::toArray()`, `AddOn::getInstalledAddOn()`,
+`escapeLike()` on the adapter and the finder, the controller's `$request` and `buildLinkHash()`,
+`Language::phrase()` and `dateTime()`, `Request::getRequestMethod()`, and
 `UserRepository::getUsersByNames()`, documented as a bare collection.
 Below level 7 that costs nothing; at level 7 and above each result is `mixed`, and everything it
 is passed to is reported. `stubs/core.stub` restates them with the type the method body returns,
@@ -574,11 +577,15 @@ documented `@var string` and `@var int` in one block meant for it and `$versionI
 which reads as neither, so the stub gives each its own; and `Util\Ip`'s deprecated
 `convertIpStringToBinary()` and `convertIpBinaryToString()`, documented `bool|string` where no
 path returns true, and its `parseIpRangeString()`, documented `array|bool` with the keys in
-prose, where the result is false or one array of six known keys. Each is held
-by a fixture class carrying XenForo's docblock, and every one is reported against the previous
-stub. The finder's fluent methods are declared as returning `static`, so a chain keeps the entity
-type the finder was created with, which XenForo's own `@return Finder` on `order()` lost; the
-schema `Column`'s setters are declared the same way.
+prose, where the result is false or one array of six known keys; and `Controller::filter()`'s
+`$type`, documented as a string, where the request it calls takes an array of filters too; and
+`Request::getFile()`, documented as an upload or a list of them, where one upload asked for is
+the upload, null where the key was not sent or false where no file came, and only `$multiple`
+gives the list.
+Each is held by a fixture class carrying XenForo's docblock, and every one is reported against
+the previous stub. The finder's fluent methods are declared as returning `static`, so a chain
+keeps the entity type the finder was created with, which XenForo's own `@return Finder` on
+`order()` lost; the schema `Column`'s setters are declared the same way.
 An add-on's own finder carries an entity type only if it declares one, `@extends Finder<Thing>` as
 XenForo's finders do; `xf-dev:entity-class-properties` writes nothing for a finder, and one without
 the line fetches `Entity`.
@@ -659,7 +666,8 @@ the add-on's own, declares its return or stays `mixed`.
 filter string, as `XF\InputFilterer` casts the value: `str` is a string, `uint` an int, `bool` a
 bool, `num` an int or float, `datetime,obj` a `DateTime`, `array-uint` an array of int, and a
 leading `?` lets null through. An array of filters is an array shape with one entry per key,
-nested arrays included, so `$input['username']` is a string. A filter in a variable, or a name
+nested arrays included, so `$input['username']` is a string, and so is the array given as the
+filter for one name, `filter('search', ['text' => 'str'])`. A filter in a variable, or a name
 the filterer does not have, leaves the call `mixed` as before.
 
 `XF\Tree` and `XF\SubTree` are generic over the record they hold. `NodeRepository::createNodeTree()`

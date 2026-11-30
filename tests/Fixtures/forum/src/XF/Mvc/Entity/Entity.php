@@ -26,6 +26,11 @@ abstract class Entity implements \ArrayAccess
         return null;
     }
 
+    public function toArray($allowGetters = true)
+    {
+        return [];
+    }
+
     public function getExistingValue($key)
     {
         return null;

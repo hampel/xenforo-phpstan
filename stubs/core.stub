@@ -42,6 +42,13 @@ namespace {
         public static $versionId;
 
         /**
+         * The directory separator.
+         *
+         * @var string
+         */
+        public static $DS;
+
+        /**
          * @param mixed $name
          * @param array<mixed> $params
          * @param mixed $allowHtml
@@ -49,6 +56,16 @@ namespace {
          * @return \XF\Phrase
          */
         public static function phrase($name, array $params = [], $allowHtml = true) {}
+
+        /**
+         * The whole configuration when no key is asked for; one key's value is whatever the
+         * forum's config.php holds.
+         *
+         * @param mixed $key
+         *
+         * @return ($key is null ? array<string, mixed> : mixed)
+         */
+        public static function config($key = null) {}
     }
 }
 
@@ -64,6 +81,28 @@ namespace XF {
 
     class Phrase
     {
+    }
+
+    class Language
+    {
+        /**
+         * @param mixed $name
+         * @param array<mixed> $params
+         * @param mixed $preLoad
+         * @param mixed $allowHtml
+         *
+         * @return Phrase
+         */
+        public function phrase($name, array $params = [], $preLoad = true, $allowHtml = true) {}
+
+        /**
+         * The date and the time, joined by the language's own phrase for the pair.
+         *
+         * @param mixed $timestamp
+         *
+         * @return string
+         */
+        public function dateTime($timestamp) {}
     }
 
     /**
@@ -283,6 +322,16 @@ namespace XF {
          * @return array<string, mixed>
          */
         public function getGlobalTemplateData(?Mvc\Reply\AbstractReply $reply = null) {}
+
+        /**
+         * The whole configuration when no key is asked for; one key's value is whatever the
+         * forum's config.php holds.
+         *
+         * @param mixed $key
+         *
+         * @return ($key is null ? array<string, mixed> : mixed)
+         */
+        public function config($key = null) {}
     }
 
     class SimpleCache
@@ -318,6 +367,13 @@ namespace XF\AddOn {
          * @return string
          */
         public function getAddOnDirectory() {}
+
+        /**
+         * The installed add-on's entity, or null for one that is on disk and not installed.
+         *
+         * @return \XF\Entity\AddOn|null
+         */
+        public function getInstalledAddOn() {}
     }
 
     class StepResult
@@ -381,6 +437,14 @@ namespace XF\Mvc {
     abstract class Controller
     {
         /**
+         * The request the constructor was given, which XenForo documents for $app beside it
+         * and not for this.
+         *
+         * @var \XF\Http\Request
+         */
+        protected $request;
+
+        /**
          * The application's form action, which App::formAction() documents and this leaves
          * undeclared.
          *
@@ -389,6 +453,27 @@ namespace XF\Mvc {
          * @return FormAction
          */
         public function formAction($inTransaction = true) {}
+
+        /**
+         * Corrected: XenForo documents the filter as a string, and the request this passes it
+         * to hands an array of filters to filterArray(), as core's own controllers give one.
+         *
+         * @param mixed $key
+         * @param string|array<mixed>|null $type
+         * @param mixed $default
+         *
+         * @return ($key is array ? array<string, mixed> : mixed)
+         */
+        public function filter($key, $type = null, $default = null) {}
+
+        /**
+         * A hash sign and the application's redirect hash.
+         *
+         * @param mixed $hash
+         *
+         * @return string
+         */
+        public function buildLinkHash($hash) {}
 
         /**
          * @param mixed $viewClass
@@ -527,6 +612,15 @@ namespace XF\Mvc\Entity {
          * @return bool
          */
         final public function save($throw = true, $newTransaction = true) {}
+
+        /**
+         * Every column by name, through its getter or past it.
+         *
+         * @param mixed $allowGetters
+         *
+         * @return array<string, mixed>
+         */
+        public function toArray($allowGetters = true) {}
 
         /**
          * @return array<string|int, \XF\Phrase|string>
@@ -745,6 +839,17 @@ namespace XF\Mvc\Entity {
         public function columnSqlName($column, $markFundamental = true) {}
 
         /**
+         * The value with LIKE's wildcards escaped, placed in the format where one is given; an
+         * array is each value so treated, joined.
+         *
+         * @param mixed $value
+         * @param mixed $format
+         *
+         * @return string
+         */
+        public function escapeLike($value, $format = null) {}
+
+        /**
          * The adapter's quote(), which is a string for a scalar and for an array alike.
          *
          * @param mixed $value
@@ -875,6 +980,10 @@ namespace XF\Entity {
 
     // Declared so that the master phrase methods below may name it; no docblock, as above.
     class Phrase extends \XF\Mvc\Entity\Entity {}
+
+    // Declared so that the add-on object may return it. No docblock here: one would replace
+    // XenForo's, and with it the @property lines the add-on object's own properties are read from.
+    class AddOn extends \XF\Mvc\Entity\Entity {}
 
     abstract class AbstractPrefixGroup extends \XF\Mvc\Entity\Entity
     {
@@ -1528,6 +1637,17 @@ namespace XF\Db {
         public function quote($data, $type = null) {}
 
         /**
+         * The value with LIKE's wildcards escaped, placed in the format where one is given; an
+         * array is each value so treated, joined.
+         *
+         * @param mixed $data
+         * @param mixed $format
+         *
+         * @return string
+         */
+        public function escapeLike($data, $format = null) {}
+
+        /**
          * @param mixed $query
          * @param mixed $params
          * @param mixed $column
@@ -1594,8 +1714,31 @@ namespace XF\Http {
 
     use Psr\Http\Message\ResponseInterface;
 
+    // Declared so that getFile() below may return it.
+    class Upload {}
+
     class Request
     {
+        /**
+         * Corrected: XenForo documents an upload or a list of them. One upload is asked for by
+         * default, and that answers null where the key was not sent and false where it was sent
+         * with no file, or with an error and $skipErrors set; only $multiple gives the list.
+         *
+         * @param mixed $key
+         * @param mixed $multiple
+         * @param mixed $skipErrors
+         *
+         * @return ($multiple is true ? array<int|string, Upload> : Upload|false|null)
+         */
+        public function getFile($key, $multiple = false, $skipErrors = true) {}
+
+        /**
+         * The request method in lower case.
+         *
+         * @return string
+         */
+        public function getRequestMethod() {}
+
         /**
          * The remote address, trimmed, or the IPv4 address embedded in it.
          *

@@ -20,6 +20,9 @@ class XF
     /** @var int */
     public static $versionId = 2031370; // abbccde = a.b.c d (alpha: 1, beta: 3, RC: 5, stable: 7, PL: 9) e
 
+    // As XenForo declares it: no docblock.
+    public static $DS = DIRECTORY_SEPARATOR;
+
     public static ?XF\AutoLoader $autoLoader = null;
 
     private const SUFFIXES = ['Repository', 'Finder', 'Service', 'ControllerPlugin' => 'Plugin'];
@@ -48,6 +51,12 @@ class XF
     public static function extendClass($class, $fakeBaseClass = null)
     {
         return $class;
+    }
+
+    // As XenForo declares it: undocumented, delegating to the application.
+    public static function config($key = null)
+    {
+        return (new XF\App())->config($key);
     }
 
     public static function getAliasForClass(string $class): string

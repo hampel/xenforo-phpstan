@@ -124,6 +124,18 @@ class App implements \ArrayAccess
         return $key === null ? new Container() : null;
     }
 
+    /**
+     * As XenForo documents it: the whole configuration and one key's value are both `mixed`.
+     *
+     * @param string|null
+     *
+     * @return mixed
+     */
+    public function config($key = null)
+    {
+        return $key ? null : [];
+    }
+
     public function applyExternalDataUrl($externalPath, $canonical = false)
     {
         return $this->applyExternalDataUrlPathed($externalPath, $canonical ? 'canonical' : 'root-base');
