@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.11.14 (2026-11-30)
 
 - `$entity->getExistingValue('column')` and `getPreviousValue('column')` are typed as
   `getValue()` has been since 0.11.12: each reads the same column, from the stored or the
