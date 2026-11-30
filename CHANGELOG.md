@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.12.0 (2026-11-30)
 
 `composer require --dev hampel/xenforo-phpstan:^0.12`, then `vendor/bin/xenforo-phpstan generate`
 once per forum. Until it has run, PHPStan stops with `Scanned file
