@@ -935,6 +935,21 @@ class Typed extends AbstractController
         };
     }
 
+    /**
+     * A rendered BB code string, and the forum's directories and paths.
+     */
+    public function renderedAndPaths(\XF\BbCode\Renderer\Html $renderer, \XF\BbCode\Parser $parser, \XF\BbCode\RuleSet $rules): void
+    {
+        $this->takesString($renderer->render('[b]x[/b]', $parser, $rules));
+        $this->takesString($renderer->renderAst(['x'], $rules));
+        $this->takesString(\XF::getRootDirectory());
+        $this->takesString(\XF::getSourceDirectory());
+        $this->takesString(\XF::getAddOnDirectory());
+        $this->takesString(\XF\Util\File::getCodeCachePath());
+        $this->takesString(\XF\Util\File::canonicalizePath('internal_data/x'));
+        $this->takesString(\XF\Util\File::stripRootPathPrefix('/srv/forum/src/XF.php'));
+    }
+
     private function takesReroute(\XF\Mvc\Reply\Reroute $value): void
     {
     }

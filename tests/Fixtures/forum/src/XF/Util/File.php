@@ -20,6 +20,29 @@ class File
         return static::getTempDir() . '/' . $fileName;
     }
 
+    public static function getCodeCachePath()
+    {
+        return static::canonicalizePath('internal_data/code_cache');
+    }
+
+    public static function canonicalizePath($path, $root = null)
+    {
+        if ($root === null) {
+            $root = \XF::getRootDirectory();
+        }
+
+        return $root . '/' . $path;
+    }
+
+    public static function stripRootPathPrefix($path, $root = null)
+    {
+        if ($root === null) {
+            $root = \XF::getRootDirectory();
+        }
+
+        return strpos($path, $root) === 0 ? strval(substr($path, strlen($root))) : $path;
+    }
+
     public static function createTempDir($autoCleanUp = true)
     {
         return static::getTempDir() . '/xf' . uniqid();

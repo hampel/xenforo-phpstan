@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2.1 (2026-11-30)
+
+- A BB code renderer's `render()` and `renderAst()` return a string
+- `XF::getRootDirectory()`, `getSourceDirectory()` and `getAddOnDirectory()` return a string,
+  as do `Util\File::canonicalizePath()`, `getCodeCachePath()` and `stripRootPathPrefix()`
+  An `is_string()` check written to narrow one of these now reports as already narrowed
+- Changelog: the 1.2.0 entry said an add-on's own ignore for a `findByIds()` report becomes
+  unmatched; it stays silently redundant, and the entry now says so
+
 ## 1.2.0 (2026-11-30)
 
 - `$em->findByIds('XF:Thread', $ids)` is typed as a collection of the entity named, and its

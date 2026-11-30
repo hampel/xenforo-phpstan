@@ -53,6 +53,26 @@ class XF
         return $class;
     }
 
+    // As XenForo declares them: three directories, each undeclared.
+    protected static $rootDirectory = '.';
+
+    protected static $sourceDirectory = '.';
+
+    public static function getRootDirectory()
+    {
+        return self::$rootDirectory;
+    }
+
+    public static function getSourceDirectory()
+    {
+        return self::$sourceDirectory;
+    }
+
+    public static function getAddOnDirectory()
+    {
+        return \XF::getSourceDirectory() . self::$DS . 'addons';
+    }
+
     // As XenForo declares it: undocumented, delegating to the application.
     public static function config($key = null)
     {

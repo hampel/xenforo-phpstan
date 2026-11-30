@@ -9,6 +9,21 @@ abstract class Traverser
 
     abstract public function renderString($string, array $options);
 
+    public function render($string, Parser $parser, RuleSet $rules, array $options = [])
+    {
+        return $this->renderAst($parser->parse($string, $rules), $rules, $options);
+    }
+
+    public function renderAst(array $ast, RuleSet $rules, array $options = [])
+    {
+        return $this->filterFinalOutput($this->renderSubTree($ast, $options));
+    }
+
+    public function filterFinalOutput($output)
+    {
+        return $output;
+    }
+
     public function renderSubTree(array $tree, array $options)
     {
         $output = '';

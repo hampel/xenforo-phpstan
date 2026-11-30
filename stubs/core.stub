@@ -58,6 +58,23 @@ namespace {
         public static function phrase($name, array $params = [], $allowHtml = true) {}
 
         /**
+         * The forum's root, as given to start().
+         *
+         * @return string
+         */
+        public static function getRootDirectory() {}
+
+        /**
+         * @return string
+         */
+        public static function getSourceDirectory() {}
+
+        /**
+         * @return string
+         */
+        public static function getAddOnDirectory() {}
+
+        /**
          * The whole configuration when no key is asked for; one key's value is whatever the
          * forum's config.php holds.
          *
@@ -2085,6 +2102,32 @@ namespace XF\Util {
     class File
     {
         /**
+         * The path as given where it is absolute, or under the root.
+         *
+         * @param mixed $path
+         * @param mixed $root
+         *
+         * @return string
+         */
+        public static function canonicalizePath($path, $root = null) {}
+
+        /**
+         * @return string
+         */
+        public static function getCodeCachePath() {}
+
+        /**
+         * The path with the forum's root taken off the front, or as it was where it is not
+         * under it.
+         *
+         * @param mixed $path
+         * @param mixed $root
+         *
+         * @return string
+         */
+        public static function stripRootPathPrefix($path, $root = null) {}
+
+        /**
          * @return string
          */
         public static function getTempDir() {}
@@ -2585,8 +2628,32 @@ namespace XF\Template {
 
 namespace XF\BbCode {
 
+    // Declared so that render() may name them as XenForo does; the real classes stand.
+    class Parser {}
+
+    class RuleSet {}
+
     abstract class Traverser
     {
+        /**
+         * The parsed text rendered: renderSubTree()'s string through filterFinalOutput(), which
+         * every core renderer leaves as it is or trims.
+         *
+         * @param mixed $string
+         * @param array<mixed> $options
+         *
+         * @return string
+         */
+        public function render($string, Parser $parser, RuleSet $rules, array $options = []) {}
+
+        /**
+         * @param array<mixed> $ast
+         * @param array<mixed> $options
+         *
+         * @return string
+         */
+        public function renderAst(array $ast, RuleSet $rules, array $options = []) {}
+
         /**
          * Every renderer inherits these three. Each concatenates what renderTag() and
          * renderString() return onto '', so the result is a string whatever those return.

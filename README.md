@@ -527,7 +527,7 @@ reference for the type itself; these are the members it types.
 
 | class | members |
 |---|---|
-| `XF` | `phrase()`, `config()` with no key, `$DS` |
+| `XF` | `phrase()`, `config()` with no key, `$DS`, `getRootDirectory()`, `getSourceDirectory()`, `getAddOnDirectory()` |
 | `XF\App` | `findByContentType()`, `applyExternalDataUrl()`, `getGlobalTemplateData()`, `config()` with no key |
 | `XF\Language` | `phrase()`, `dateTime()` |
 | `XF\SimpleCache` | `getSet()` |
@@ -582,10 +582,10 @@ Add-ons, templates and the rest:
 | `XF\AddOn\AddOn` | `getJson()`, `getAddOnDirectory()`, `getInstalledAddOn()` |
 | `XF\Template\Templater` | `callMacro()`, `callAdsMacro()`, `fnAvatar()`, `$defaultParams`, and the form helpers it leaves undeclared, `formRow()`, `formTextBoxRow()`, `formSelectRow()` and the rest, which an option renderer returns |
 | `XF\Option\AbstractOption` | the five row helpers |
-| `XF\BbCode\Traverser` | `renderSubTree()`, `renderSubTreePlain()`, `renderUnparsedTag()` |
+| `XF\BbCode\Traverser` | `render()`, `renderAst()`, `renderSubTree()`, `renderSubTreePlain()`, `renderUnparsedTag()` |
 | `XF\BbCode\Renderer\Html` | `filterString()` |
 | `XF\Str\Formatter` | `getLinkClassTarget()`, `getProxiedUrlIfActive()` |
-| `XF\Util\File` | `getTempFile()` and its three temp-path siblings |
+| `XF\Util\File` | `getTempFile()` and its three temp-path siblings, `canonicalizePath()`, `getCodeCachePath()`, `stripRootPathPrefix()` |
 | `XF\Spam\Checker\AbstractProvider` | `$app` |
 
 Documented types are corrected rather than transcribed where XenForo's own code contradicts the
