@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- On Windows `generate` wrote an alias stub with no aliases, from 0.11.1, so every legacy class
+  name was undefined in every add-on analysed against that forum. The rule that skips a path
+  naming no class accepted only `/` between segments, and PHP joins them with `\` there.
+  Reported as issue #3
+- On Windows a shortcut did not return the analysing add-on's own class extension: the file was
+  matched against the add-on's directory with `/` only. Found by reading while fixing the
+  above, and not run on Windows
+
 ## 1.3.1 (2026-12-01)
 
 - `generate --check` no longer reports a set as out of date because it was generated through

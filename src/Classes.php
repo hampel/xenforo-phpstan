@@ -68,8 +68,13 @@ final class Classes
      */
     public function extensionOwnedBy(string $class, string $file): ?string
     {
+        // Compared with one separator: on Windows the root and the analysed file both arrive
+        // with backslashes, and the add-on id is recorded with a slash.
+        $file = str_replace('\\', '/', $file);
+        $addons = str_replace('\\', '/', $this->root) . '/src/addons/';
+
         foreach ($this->extensions()[ltrim($class, '\\')] ?? [] as $extension) {
-            if (str_starts_with($file, $this->root . '/src/addons/' . $extension['addon'] . '/')) {
+            if (str_starts_with($file, $addons . $extension['addon'] . '/')) {
                 return $extension['class'];
             }
         }

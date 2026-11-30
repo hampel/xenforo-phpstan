@@ -105,6 +105,17 @@ final class GeneratorTest extends TestCase
         $this->assertSame(0, $status, implode("\n", $output));
     }
 
+    public function testAClassIsNamedFromItsPathWithEitherSeparator(): void
+    {
+        $this->assertSame('Repository\\UserRepository', Generator::classAt('Repository/UserRepository'));
+        // Windows: the iterator joins the segments below the base with a backslash.
+        $this->assertSame('Repository\\UserRepository', Generator::classAt('Repository\\UserRepository'));
+        $this->assertSame('Acme\\Demo\\Pub\\Controller\\Demo', Generator::classAt('Acme\\Demo/Pub\\Controller/Demo'));
+        $this->assertSame('XF', Generator::classAt('XF'));
+        $this->assertNull(Generator::classAt('Acme\\Other\\.worktrees\\some-branch\\Finder\\PageFinder'));
+        $this->assertNull(Generator::classAt('Acme/Other/docs-site/Finder/PageFinder'));
+    }
+
     public function testTheExtensionStubDeclaresAnXfcpParentForEveryExtensionInTheInstall(): void
     {
         [$this->out, $summary] = Fixture::generate();

@@ -44,6 +44,10 @@ final class ClassesTest extends TestCase
         $this->assertNull($classes->extensionOwnedBy('XF\Repository\UserRepository', $addons . 'Acme/Other/Listener.php'));
         $this->assertNull($classes->extensionOwnedBy('XF\Entity\User', $addons . 'Acme/Demonstration/Listener.php'));
         $this->assertNull($classes->extensionOwnedBy('XF\Entity\User', Fixture::forum() . '/src/XF/Entity/User.php'));
+
+        // As PHPStan names an analysed file on Windows.
+        $windows = str_replace('/', '\\', $addons . 'Acme/Demo/Pub/Controller/Demo.php');
+        $this->assertSame('Acme\Demo\XF\Entity\User', $classes->extensionOwnedBy('XF\Entity\User', $windows));
     }
 
     public function testASetWithoutTheOptionsFileIsRefused(): void

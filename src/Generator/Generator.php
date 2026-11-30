@@ -166,7 +166,7 @@ final class Generator
         $extensions = [];
         foreach ($this->extensionFiles() as $file) {
             // The add-on id is the path under src/addons: Vendor/AddOn, or a single segment.
-            $addon = substr(dirname($file, 2), strlen($this->root . '/src/addons/'));
+            $addon = str_replace('\\', '/', substr(dirname($file, 2), strlen($this->root . '/src/addons/')));
             foreach (ClassExtension::fromXmlFiles([$file]) as $extension) {
                 $extensions[] = [$extension, $addon];
             }
@@ -361,17 +361,32 @@ final class Generator
                     continue;
                 }
 
-                $relative = substr($file->getPathname(), strlen($base) + 1, -4);
-
-                // A path with a segment that is no identifier names no class XenForo could
-                // autoload, and an alias derived from it would be a namespace PHP cannot parse.
-                if (preg_match('#^' . self::SEGMENT . '(?:/' . self::SEGMENT . ')*$#', $relative) !== 1) {
-                    continue;
+                $class = self::classAt(substr($file->getPathname(), strlen($base) + 1, -4));
+                if ($class !== null) {
+                    yield $prefix . $class => $file->getPathname();
                 }
-
-                yield $prefix . str_replace('/', '\\', $relative) => $file->getPathname();
             }
         }
+    }
+
+    /**
+     * The class a file would declare, from its path below the directory classes are read from
+     * and without its extension, or null when the path names none.
+     *
+     * A path with a segment that is no identifier names no class XenForo could autoload, and an
+     * alias derived from it would be a namespace PHP cannot parse. The separator is the
+     * platform's below the base whatever the base was given with: on Windows the iterator joins
+     * with a backslash, and from 0.11.1 to 1.3.1 the rule accepted only a slash, so every file
+     * below a subdirectory was skipped and the alias stub was written empty.
+     */
+    public static function classAt(string $relative): ?string
+    {
+        $relative = str_replace('\\', '/', $relative);
+        if (preg_match('#^' . self::SEGMENT . '(?:/' . self::SEGMENT . ')*$#', $relative) !== 1) {
+            return null;
+        }
+
+        return str_replace('/', '\\', $relative);
     }
 
     /**
