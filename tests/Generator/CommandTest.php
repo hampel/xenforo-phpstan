@@ -197,6 +197,20 @@ final class CommandTest extends TestCase
         $this->assertStringContainsString('classes.php is current, generated 2000-01-01 00:00 UTC', $stdout);
     }
 
+    public function testCheckAcceptsASetGeneratedThroughAnotherPathToTheForum(): void
+    {
+        // The same forum by two paths, as one mounted in a container is from its host.
+        $elsewhere = Fixture::forumWithout('no-such-file');
+        $this->runCommand('generate', '--root=' . $elsewhere, '--out=' . $this->out);
+        $this->assertStringContainsString($elsewhere, (string) file_get_contents($this->out . '/classes.php'));
+        Fixture::remove($elsewhere);
+
+        [$code, $stdout, $stderr] = $this->runCommand('generate', '--check', '--root=' . Fixture::forum(), '--out=' . $this->out);
+
+        $this->assertSame(0, $code, $stderr);
+        $this->assertStringContainsString('is current', $stdout);
+    }
+
     public function testADirectoryWithoutXenForoInItIsRefusedByName(): void
     {
         [$code, , $stderr] = $this->runCommand('generate', '--root=' . $this->out);

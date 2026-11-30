@@ -518,16 +518,28 @@ final class Generator
     }
 
     /**
+     * A file's contents without what does not make one set differ from another: its date and
+     * the forum's path.
+     *
      * The date appears twice in classes.php: in the header, as `generated <date>`, and as the
      * exported `'generated' => '<date>'` entry. 0.10.6 stripped only the first, so a set from an
      * earlier minute always compared as changed and was rewritten, which is what the comparison
      * exists to prevent.
+     *
+     * The path is in every header and in classes.php's `root` entry, and nothing reads it: the
+     * loader is told the root by the add-on's configuration. One forum is reached by more than
+     * one path, mounted in a container and seen from its host, and 1.3.0 reported a set
+     * generated through one as out of date when checked through the other.
      */
     private static function undated(string $contents): string
     {
         return (string) preg_replace(
-            "/('generated' => '|generated )\d{4}-\d{2}-\d{2} \d{2}:\d{2} UTC/",
-            '$1',
+            [
+                "/('generated' => '|generated )\d{4}-\d{2}-\d{2} \d{2}:\d{2} UTC/",
+                '/^(\/\/ XenForo \d+) at .*(, generated \.)$/m',
+                "/^(\s*'root' => )'.*',$/m",
+            ],
+            ['$1', '$1$2', '$1,'],
             $contents,
         );
     }

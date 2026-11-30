@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- `generate --check` no longer reports a set as out of date because it was generated through
+  another path to the same forum, as one mounted in a container is when checked from its host.
+  1.3.0 compared the path recorded in each file's header; nothing reads it. `generate` leaves
+  such a set as it is for the same reason, where it rewrote it before
+
 ## 1.3.0 (2026-12-01)
 
 - `generate --check` notices a class extension added, removed or switched off since the set was
