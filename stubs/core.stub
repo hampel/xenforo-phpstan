@@ -747,8 +747,29 @@ namespace XF\Mvc\Entity {
 
     class Structure
     {
+        /**
+         * The entity's identifier, which the manager writes on every structure it builds.
+         *
+         * @var string
+         */
+        public $shortName;
+
+        /**
+         * Null on an entity that is not a content type.
+         *
+         * @var string|null
+         */
+        public $contentType;
+
         /** @var string */
         public $table;
+
+        /**
+         * One column, or the columns of a compound key.
+         *
+         * @var string|array<int, string>
+         */
+        public $primaryKey;
 
         /** @var array<string, array<string, mixed>> */
         public $columns = [];
@@ -877,6 +898,9 @@ namespace XF\Mvc\Entity {
      */
     class ArrayCollection extends AbstractCollection {}
 
+    // Declared so that the finder may name it; XenForo's own declaration stands.
+    class FinderExpression {}
+
     /**
      * The fluent methods return $this. XenForo documents order() as returning Finder, and the rest
      * not at all, so one chained call lost the entity type the finder was created with.
@@ -944,6 +968,34 @@ namespace XF\Mvc\Entity {
          * @return static
          */
         public function whereImpossible() {}
+
+        /**
+         * Corrected: XenForo documents `static`, and the body returns a new FinderExpression,
+         * which is what where() and order() take; the documented type offered the finder's
+         * own methods on it. The values for its placeholders follow the expression, read by
+         * func_get_args(), so no parameter stands for them here.
+         *
+         * @param string $sqlExpression
+         *
+         * @return FinderExpression
+         */
+        public function expression($sqlExpression) {}
+
+        /**
+         * The column converted to the database's UTF-8 type, as an expression.
+         *
+         * @param mixed $column
+         *
+         * @return FinderExpression
+         */
+        public function columnUtf8($column) {}
+
+        /**
+         * @param mixed $column
+         *
+         * @return FinderExpression
+         */
+        public function caseInsensitive($column) {}
 
         /**
          * The table and column, each in backticks.

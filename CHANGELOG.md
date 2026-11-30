@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.0 (2026-11-30)
+
+- An entity structure's `$shortName` is a string, its `$contentType` a string or null, and its
+  `$primaryKey` one column or the list of a compound key
+- The finder's `columnUtf8()` and `caseInsensitive()` return a `FinderExpression`, and
+  `expression()` is corrected to the same: XenForo documents it as returning the finder, so a
+  method called on the result was accepted where the body returns an expression that has none
+
 ## 1.0.0 (2026-11-30)
 
 `composer require --dev hampel/xenforo-phpstan:^1.0`. Nothing in the package's behaviour

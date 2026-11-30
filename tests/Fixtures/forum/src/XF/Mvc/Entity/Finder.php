@@ -29,6 +29,26 @@ class Finder implements \IteratorAggregate
         return '`xf_table`.`' . $column . '`';
     }
 
+    /**
+     * @param string $sqlExpression
+     * @param mixed ...$arguments
+     * @return static
+     */
+    public function expression($sqlExpression)
+    {
+        return new FinderExpression($sqlExpression, array_slice(func_get_args(), 1));
+    }
+
+    public function columnUtf8($column)
+    {
+        return $this->expression('CONVERT (%s USING utf8mb4)', $column);
+    }
+
+    public function caseInsensitive($column)
+    {
+        return $this->columnUtf8($column);
+    }
+
     public function escapeLike($value, $format = null)
     {
         return '';

@@ -542,10 +542,10 @@ Entities, finders and the database:
 | class | members |
 |---|---|
 | `XF\Mvc\Entity\Entity` | `save()`, `getErrors()`, `toArray()` |
-| `XF\Mvc\Entity\Finder` | the fluent methods, `columnSqlName()`, `quote()`, `escapeLike()`, `getIterator()` |
+| `XF\Mvc\Entity\Finder` | the fluent methods, `columnSqlName()`, `columnUtf8()`, `caseInsensitive()`, `quote()`, `escapeLike()`, `getIterator()` |
 | `XF\Mvc\Entity\AbstractCollection` | `keys()`, `getIterator()` |
 | `XF\Mvc\Entity\Manager` | `getBasicCollection()`, `getEmptyCollection()` |
-| `XF\Mvc\Entity\Structure` | `$table`, `$columns`, `$relations`, `$getters`, `$defaultWith`, `$options`, `$behaviors`, `$columnAliases`, `$withAliases` |
+| `XF\Mvc\Entity\Structure` | `$shortName`, `$contentType`, `$table`, `$primaryKey`, `$columns`, `$relations`, `$getters`, `$defaultWith`, `$options`, `$behaviors`, `$columnAliases`, `$withAliases` |
 | `XF\Db\AbstractAdapter` | `quote()`, `escapeLike()`, `fetchRow()`, `fetchAll()`, `fetchAllColumn()`, `fetchAllKeyed()`, `fetchPairs()`, `getQueryCount()` |
 | `XF\Db\Schema\AbstractDdl` | `addColumn()` |
 | `XF\Db\Schema\Column` | the fluent setters |
@@ -587,6 +587,7 @@ docblock, and every one is reported against the previous stub.
 | the schema builder's index name | `null` | takes a name |
 | `AbstractAdapter::query()`'s parameters | an `array` | core itself passes a scalar, and the statement wraps it |
 | `AbstractSetup`'s `install()`, `upgrade()` and `uninstall()` | `null\|StepResult` | a setup with a single step falls out without returning, as most do, so the stub adds `void`; only core reads the result |
+| `Finder::expression()` | `static`, the finder | returns a `FinderExpression`, which is what `where()` and `order()` take |
 | `AbstractCollection::filter()`'s callback | returns bool | the body is `array_filter()`, which keeps any truthy result |
 | `AbstractCollection::groupBy()`'s callables | `callable(T $e): int\|string`, which PHPDoc reads as a callable returning int beside a plain string | a callable returning either |
 | `Controller::noPermission()`'s message | one message | goes to `error()`, which takes a list too |

@@ -4,7 +4,13 @@ namespace XF\Mvc\Entity;
 
 class Structure
 {
+    public $shortName;
+
+    public $contentType;
+
     public $table;
+
+    public $primaryKey;
 
     public $columns = [];
 

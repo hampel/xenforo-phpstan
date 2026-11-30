@@ -882,6 +882,32 @@ class Typed extends AbstractController
         $this->takesString($this->app()->router('public')->prepareStringForUrl($user->username));
     }
 
+    /**
+     * What an entity's structure says of itself, and a finder expression is not the finder.
+     */
+    public function structureIdentityAndExpressions(\XF\Mvc\Entity\Structure $structure): void
+    {
+        $this->takesString($structure->shortName);
+        $this->takesStringOrNull($structure->contentType);
+        $this->takesStringOrStrings($structure->primaryKey);
+        $structure->primaryKey = ['thread_id', 'field_id'];
+
+        $finder = $this->finder('XF:User');
+        $this->takesExpression($finder->expression('LENGTH(%s)', 'username'));
+        $this->takesExpression($finder->columnUtf8('username'));
+        $this->takesExpression($finder->caseInsensitive('username'));
+        $finder->where($finder->columnUtf8('username'), 'x')->fetchOne();
+    }
+
+    /** @param string|array<int, string> $value */
+    private function takesStringOrStrings(string|array $value): void
+    {
+    }
+
+    private function takesExpression(\XF\Mvc\Entity\FinderExpression $value): void
+    {
+    }
+
     private function takesReroute(\XF\Mvc\Reply\Reroute $value): void
     {
     }

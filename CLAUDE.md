@@ -345,6 +345,11 @@ tests/Fixtures/forum/   the stand-in XenForo install
   included this tree's fragment from outside any add-on showed it on five add-ons with a 7.x
   floor; the same installed package copied out of `vendor/` reported the same lines. The stub
   now declares the interface, and a test runs the fixture under a 7.4 floor.
+- **A stub cannot document arguments a method reads with `func_get_args()`.** XenForo's
+  `Finder::expression()` declares one parameter and documents `@param mixed ...$arguments`; the
+  same tag in the stub is reported by the validator as `references unknown parameter`. The stub
+  leaves it out and loses nothing: variadic-ness comes from the real method, and a call with
+  three arguments is accepted on the forum, measured on 2026-11-30.
 - **An exclusion pattern needs a trailing `/*`.** PHPStan matches patterns per file with
   `fnmatch()`, so `*/vendor` matches the directory entry and nothing in it.
 
