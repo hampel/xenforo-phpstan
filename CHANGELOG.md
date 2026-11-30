@@ -5,7 +5,9 @@
 - `$em->findByIds('XF:Thread', $ids)` is typed as a collection of the entity named, and its
   identifier is no longer reported against the `class-string` annotation at level 5 or as an
   unresolved template type at level 6. It was missing from the shortcuts the package covers.
-  An ignore written for either report is now unmatched. Reported by an adopter
+  An add-on's own ignore for either report is now redundant and is not reported as unmatched:
+  it matches the same error the package's pattern does, so PHPStan counts it as used, and
+  removing it is the only way to see that. Reported by an adopter
 - The conditions XenForo's own finders add, `isValidUser()`, `inForum()`, `skipIgnored()` and
   59 more, return the finder they were called on, so a chain keeps its entity at level 7 and
   above
