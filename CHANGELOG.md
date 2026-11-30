@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.3.2 (2026-12-01)
 
 - On Windows `generate` wrote an alias stub with no aliases, from 0.11.1, so every legacy class
   name was undefined in every add-on analysed against that forum. The rule that skips a path
