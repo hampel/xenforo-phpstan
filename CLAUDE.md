@@ -133,7 +133,7 @@ tests/Fixtures/forum/   the stand-in XenForo install
   for its `makeEntity()` and `createEntity()` helpers that injects the `ShortcutTypes` service as
   `extension.neon` registers it, passes `Shortcut::ENTITY`, and relies on
   `typeFor(string $kind, bool $nullable, Type $argument, string $file): ?Type` answering `null`
-  to mean "leave PHPStan's own type standing". Changing any of those three is a minor here and a
+  to mean "leave PHPStan's own type standing". Changing any of those three is a major here and a
   coordinated move there; say so to that package before tagging. It is a class, not an interface,
   by choice so far: one consumer, and the framework said it would take an interface the same way.
 - **The properties extension steps aside for anything the receiver's lineage declares.** PHPStan

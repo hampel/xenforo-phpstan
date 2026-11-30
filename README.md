@@ -53,13 +53,12 @@ That holds on a forum several add-ons share: a set that is current is left untou
 rewritten only when the forum itself has changed, which is when every add-on there needs the new
 one.
 
-**The `^0.x` constraint Composer writes is deliberate, and a new minor is a deliberate move.**
-Below 1.0 a caret pins the minor, so `^0.4` means `>=0.4 <0.5`: a patch release arrives with
-`composer update`, and a minor does not. Each minor so far has changed what an add-on sees at its
-level, such as a bare `Tree` becoming a missing-generics report, so a minor is taken on purpose,
-by naming the new minor in the constraint, and read against the changelog, whose entry for each
-minor carries the `composer require` line. If `composer update` reports nothing to do after a
-release, that is the constraint, not Packagist.
+**From 1.0 a `^1.0` constraint takes every later 1.x release with `composer update`.** A minor
+can still change what an add-on sees at its level, because typing a value that was `mixed`
+reports what was passed over before and makes a guard on it redundant, so read the changelog
+when a count moves. An add-on still on a `^0.x` constraint stays on that minor until the
+constraint is changed: if `composer update` reports nothing to do after a release, that is the
+constraint, not Packagist.
 
 The forum is found four directories above the working directory, which is where it is from an
 add-on at `src/addons/<Vendor>/<AddOn>`. From anywhere else, name it:
@@ -510,91 +509,106 @@ it.
 
 ### Undeclared return types
 
-XenForo declares no return type on many of the methods every add-on calls: the controller's
-`view()`, `redirect()`, `error()`, `message()` and `exception()`, the reply classes' parameter
-getters, the finder's fluent methods, `Router::buildLink()`, `\XF::phrase()`, the database
-adapter's `quote()`, `fetchAllColumn()` and `getQueryCount()`, `Entity::save()`,
-`AbstractCollection::keys()`, `AbstractDdl::addColumn()`, `Request::filter()`,
-`App::findByContentType()`, `NodeRepository::getFullNodeList()`, `filterViewable()` and
-`mergeNodeListExtras()`, `Node::getBreadcrumbs()` and `getNodeListExtras()`,
-`AddOn\Manager::getById()`, `User::canFollowUser()`, `canViewFullProfile()`,
-`canViewBasicProfile()` and `hasAdminPermission()`, `Entity::getErrors()`,
-`ValidateAndSavableTrait::validate()` and what it writes to `$errors`,
-`MergeService::setSource()`, `setTarget()` and `merge()`, `ContinuationResult::completed()`,
-the adapter's `fetchRow()`, `fetchAll()`, `fetchPairs()` and `fetchAllKeyed()`, `Structure`'s
-`$columns` and `$relations`, the schema `Column`'s fluent setters, `User::hasPermission()`,
-`hasContentPermission()` and `hasNodePermission()`, `AddOn::getJson()`,
-`RegistrationService::_save()`, `Request::getUserAgent()`, `Templater::fnAvatar()`,
-`File::getTempFile()` and its three temp-path siblings, `App::applyExternalDataUrl()`,
-`Request::getBasePath()`, `AbstractOption`'s five row helpers, the entity manager's
-`getBasicCollection()` and `getEmptyCollection()`, the BB code `Traverser`'s `renderSubTree()`,
-`renderSubTreePlain()` and `renderUnparsedTag()`, `Renderer\Html::filterString()`,
-`Str\Formatter::getLinkClassTarget()` and `getProxiedUrlIfActive()`, `getMasterPhrase()` on
-every core entity that leaves it undeclared, with `getMasterTitlePhrase()` and
-`getMasterDescriptionPhrase()` where an entity keeps the two apart,
-`TagRepository::normalizeTag()`, `SimpleCache::getSet()`, `AddOn::getAddOnDirectory()`,
-`View::getTemplateName()`, `App::getGlobalTemplateData()`, the templater's `$defaultParams`,
-the API controller's `apiResult()`, `apiSuccess()`, `apiBoolResult()` and `apiError()`,
-`ApiResult::getApiResult()`, `Structure`'s `$getters`, `$defaultWith`, `$options`, `$behaviors`
-and its two alias maps, `Controller::formAction()`, the account controller's
-`accountDetailsSaveProcess()` and `preferencesSaveProcess()`, `Request::getIp()`, the templater's
-`callMacro()` and `callAdsMacro()` and the form helpers it leaves undeclared, `formRow()`,
-`formTextBoxRow()`, `formSelectRow()` and the rest, which an option renderer returns, a spam
-provider's `$app`, the finder's `columnSqlName()` and `quote()`, `Structure`'s `$table`,
-`XF::$DS`, `config()` with no key, `Entity::toArray()`, `AddOn::getInstalledAddOn()`,
-`escapeLike()` on the adapter and the finder, the controller's `$request` and `buildLinkHash()`,
-`Language::phrase()` and `dateTime()`, `Request::getRequestMethod()`, the controller's
-`reroute()`, `rerouteController()` and `reroutePath()`, every step of a `FormAction`, which
-returns the action so that `->basicEntitySave(...)->run()` chains, `run()` itself,
-`Router::prepareStringForUrl()`, and `UserRepository::getUsersByNames()`, documented as a bare
-collection.
-Below level 7 that costs nothing; at level 7 and above each result is `mixed`, and everything it
-is passed to is reported. `stubs/core.stub` restates them with the type the method body returns,
-read from 2.3.13.
+XenForo declares no return type on many of the methods every add-on calls. Below level 7 that
+costs nothing; at level 7 and above each result is `mixed`, and everything it is passed to is
+reported. `stubs/core.stub` restates each with the type the method body returns, read from
+2.3.13, and `stubs/db-schema.stub` does the same for the schema builder. The stub is the
+reference for the type itself; these are the members it types.
+
+| class | members |
+|---|---|
+| `XF` | `phrase()`, `config()` with no key, `$DS` |
+| `XF\App` | `findByContentType()`, `applyExternalDataUrl()`, `getGlobalTemplateData()`, `config()` with no key |
+| `XF\Language` | `phrase()`, `dateTime()` |
+| `XF\SimpleCache` | `getSet()` |
+| `XF\ContinuationResult` | `completed()` |
+
+The request, the controller and what it returns:
+
+| class | members |
+|---|---|
+| `XF\Mvc\Controller` | `view()`, `redirect()`, `error()`, `message()`, `exception()`, `formAction()`, `reroute()`, `rerouteController()`, `reroutePath()`, `buildLinkHash()`, `$request` |
+| the reply classes | the parameter getters |
+| `XF\Mvc\View` | `getTemplateName()` |
+| `XF\Mvc\FormAction` | every step, which returns the action so that `->basicEntitySave(...)->run()` chains, and `run()` itself |
+| `XF\Mvc\Router` | `buildLink()`, `prepareStringForUrl()` |
+| `XF\Http\Request` | `filter()`, `getIp()`, `getUserAgent()`, `getBasePath()`, `getRequestMethod()` |
+| `XF\Pub\Controller\AccountController` | `accountDetailsSaveProcess()`, `preferencesSaveProcess()` |
+| `XF\Api\Controller\AbstractController` | `apiResult()`, `apiSuccess()`, `apiBoolResult()`, `apiError()` |
+| `XF\Api\Mvc\Reply\ApiResult` | `getApiResult()` |
+
+Entities, finders and the database:
+
+| class | members |
+|---|---|
+| `XF\Mvc\Entity\Entity` | `save()`, `getErrors()`, `toArray()` |
+| `XF\Mvc\Entity\Finder` | the fluent methods, `columnSqlName()`, `quote()`, `escapeLike()`, `getIterator()` |
+| `XF\Mvc\Entity\AbstractCollection` | `keys()`, `getIterator()` |
+| `XF\Mvc\Entity\Manager` | `getBasicCollection()`, `getEmptyCollection()` |
+| `XF\Mvc\Entity\Structure` | `$table`, `$columns`, `$relations`, `$getters`, `$defaultWith`, `$options`, `$behaviors`, `$columnAliases`, `$withAliases` |
+| `XF\Db\AbstractAdapter` | `quote()`, `escapeLike()`, `fetchRow()`, `fetchAll()`, `fetchAllColumn()`, `fetchAllKeyed()`, `fetchPairs()`, `getQueryCount()` |
+| `XF\Db\Schema\AbstractDdl` | `addColumn()` |
+| `XF\Db\Schema\Column` | the fluent setters |
+
+Core's own entities, repositories and services:
+
+| class | members |
+|---|---|
+| `XF\Entity\User` | `canFollowUser()`, `canViewFullProfile()`, `canViewBasicProfile()`, `hasAdminPermission()`, `hasPermission()`, `hasContentPermission()`, `hasNodePermission()` |
+| `XF\Entity\Node` | `getBreadcrumbs()`, `getNodeListExtras()` |
+| every core entity that leaves it undeclared | `getMasterPhrase()`, and `getMasterTitlePhrase()` with `getMasterDescriptionPhrase()` where an entity keeps the two apart |
+| `XF\Repository\NodeRepository` | `getFullNodeList()`, `filterViewable()`, `mergeNodeListExtras()` |
+| `XF\Repository\UserRepository` | `getUsersByNames()`, documented as a bare collection |
+| `XF\Repository\TagRepository` | `normalizeTag()` |
+| `XF\Service\ValidateAndSavableTrait` | `validate()`, and what it writes to `$errors` |
+| `XF\Service\User\MergeService` | `setSource()`, `setTarget()`, `merge()` |
+| `XF\Service\User\RegistrationService` | `_save()` |
+
+Add-ons, templates and the rest:
+
+| class | members |
+|---|---|
+| `XF\AddOn\Manager` | `getById()` |
+| `XF\AddOn\AddOn` | `getJson()`, `getAddOnDirectory()`, `getInstalledAddOn()` |
+| `XF\Template\Templater` | `callMacro()`, `callAdsMacro()`, `fnAvatar()`, `$defaultParams`, and the form helpers it leaves undeclared, `formRow()`, `formTextBoxRow()`, `formSelectRow()` and the rest, which an option renderer returns |
+| `XF\Option\AbstractOption` | the five row helpers |
+| `XF\BbCode\Traverser` | `renderSubTree()`, `renderSubTreePlain()`, `renderUnparsedTag()` |
+| `XF\BbCode\Renderer\Html` | `filterString()` |
+| `XF\Str\Formatter` | `getLinkClassTarget()`, `getProxiedUrlIfActive()` |
+| `XF\Util\File` | `getTempFile()` and its three temp-path siblings |
+| `XF\Spam\Checker\AbstractProvider` | `$app` |
 
 Documented types are corrected rather than transcribed where XenForo's own code contradicts the
-docblock, and the stub says so at each one. `stubs/db-schema.stub` corrects the schema builder's
-`null` index name. `core.stub` corrects the `array` XenForo claims for `AbstractAdapter::query()`'s
-parameters, which core itself passes as a scalar and the statement wraps; the `null|StepResult`
-documented on `AbstractSetup`'s `install()`, `upgrade()` and `uninstall()`, which a setup with a
-single step falls out of without returning, as most do, so the stub adds `void` and only core reads
-the result; `AbstractCollection::filter()`'s callback, documented as returning bool where the body
-is `array_filter()`; `groupBy()`'s callables, written `callable(T $e): int|string`, which PHPDoc
-reads as a callable returning int beside a plain string; `Controller::noPermission()`'s message,
-which goes to `error()` and so takes a list too; `AbstractWidget::render()`, documented
-`string|null` where every core widget returns `$this->renderer()`; `Purchase::$purchasableId`,
-documented string and assigned an entity id by core's own purchasable;
-`ActivityLogRepository::log()`'s values, one map as core's handlers pass it rather than a list of
-them; `AttachmentRepository::addAttachmentsToContent()`, which iterates its
-`AbstractCollection|Entity[]` and so takes an array; the activity log handler's
-`getReplyMetricsSimple()` parameters, which are positional, and its `getReactionMetrics()`,
-documented as the handler's own entity where core's thread handler passes the first post;
-`Stats\AbstractHandler::adjustStatValue()`, documented int where the attachment handler returns
-`round(..., 2)`; and `ModeratorLog\AbstractHandler::getContentTitle()`,
-`InlineMod\AbstractAction::getTitle()` and `ConnectedAccount\Provider\AbstractProvider::getTitle()`,
-documented string where core's own implementations return a phrase, so an add-on's doing the same
-was an incompatible declaration; `Manager::instantiateEntity()`, documented nullable for an
-`int-mask` of the proxied flag, a mask that includes the default of 0, so every plain call read as
-nullable where the body returns null only under a non-zero option, the allow-invalid one the mask
-leaves out included; `getMasterPhrase()` on `StyleProperty` and `StylePropertyGroup`, documented
-as the renderable `XF\Phrase` by an import where the body returns the `XF\Entity\Phrase` entity,
-so setting its text and saving it was reported from level 2; the four request methods of
-`Http\Reader`, which document `$saveTo` and `$error` as null where the first is the path or
-stream the body is written to and the second comes back holding the failure, so downloading to a
-file was reported from level 5 and every check of the error read as always false;
-`Mailer::getTransportFromOption()`, documented as the transport interface where every branch
-returns an `AbstractTransport`, the only type the mailer accepts back; and `XF::$version`,
-documented `@var string` and `@var int` in one block meant for it and `$versionId` together,
-which reads as neither, so the stub gives each its own; and `Util\Ip`'s deprecated
-`convertIpStringToBinary()` and `convertIpBinaryToString()`, documented `bool|string` where no
-path returns true, and its `parseIpRangeString()`, documented `array|bool` with the keys in
-prose, where the result is false or one array of six known keys; and `Controller::filter()`'s
-`$type`, documented as a string, where the request it calls takes an array of filters too; and
-`Request::getFile()`, documented as an upload or a list of them, where one upload asked for is
-the upload, null where the key was not sent or false where no file came, and only `$multiple`
-gives the list.
-Each is held by a fixture class carrying XenForo's docblock, and every one is reported against
-the previous stub. The finder's fluent methods are declared as returning `static`, so a chain
+docblock, and the stub says so at each one. Each is held by a fixture class carrying XenForo's
+docblock, and every one is reported against the previous stub.
+
+| member | XenForo documents | the code does |
+|---|---|---|
+| the schema builder's index name | `null` | takes a name |
+| `AbstractAdapter::query()`'s parameters | an `array` | core itself passes a scalar, and the statement wraps it |
+| `AbstractSetup`'s `install()`, `upgrade()` and `uninstall()` | `null\|StepResult` | a setup with a single step falls out without returning, as most do, so the stub adds `void`; only core reads the result |
+| `AbstractCollection::filter()`'s callback | returns bool | the body is `array_filter()`, which keeps any truthy result |
+| `AbstractCollection::groupBy()`'s callables | `callable(T $e): int\|string`, which PHPDoc reads as a callable returning int beside a plain string | a callable returning either |
+| `Controller::noPermission()`'s message | one message | goes to `error()`, which takes a list too |
+| `Controller::filter()`'s `$type` | a string | the request it calls takes an array of filters too |
+| `Request::getFile()` | an upload or a list of them | one upload asked for is the upload, null where the key was not sent or false where no file came; only `$multiple` gives the list |
+| `AbstractWidget::render()` | `string\|null` | every core widget returns `$this->renderer()` |
+| `Purchase::$purchasableId` | a string | core's own purchasable assigns an entity id |
+| `ActivityLogRepository::log()`'s values | a list of maps | core's handlers pass one map |
+| `AttachmentRepository::addAttachmentsToContent()` | `AbstractCollection\|Entity[]`, read as a collection only | iterates whatever it is given, an array included |
+| the activity log handler's `getReplyMetricsSimple()` parameters | a map | bound positionally |
+| the activity log handler's `getReactionMetrics()` | the handler's own entity | core's thread handler passes the first post |
+| `Stats\AbstractHandler::adjustStatValue()` | an int | the attachment handler returns `round(..., 2)` |
+| `ModeratorLog\AbstractHandler::getContentTitle()`, `InlineMod\AbstractAction::getTitle()`, `ConnectedAccount\Provider\AbstractProvider::getTitle()` | a string | core's own implementations return a phrase, so an add-on's doing the same was an incompatible declaration |
+| `Manager::instantiateEntity()` | nullable for an `int-mask` of the proxied flag, which includes the default of 0, so every plain call read as nullable | returns null only under a non-zero option, the allow-invalid one the mask leaves out included |
+| `getMasterPhrase()` on `StyleProperty` and `StylePropertyGroup` | the renderable `XF\Phrase`, by an import | returns the `XF\Entity\Phrase` entity, so setting its text and saving it was reported from level 2 |
+| the four request methods of `Http\Reader` | `$saveTo` and `$error` as null | the first is the path or stream the body is written to and the second comes back holding the failure, so downloading to a file was reported from level 5 and every check of the error read as always false |
+| `Mailer::getTransportFromOption()` | the transport interface | every branch returns an `AbstractTransport`, the only type the mailer accepts back |
+| `XF::$version` | `@var string` and `@var int` in one block meant for it and `$versionId` together, which reads as neither | the stub gives each its own |
+| `Util\Ip::convertIpStringToBinary()` and `convertIpBinaryToString()`, both deprecated | `bool\|string` | no path returns true |
+| `Util\Ip::parseIpRangeString()` | `array\|bool`, with the keys in prose | false, or one array of six known keys |
+
+The finder's fluent methods are declared as returning `static`, so a chain
 keeps the entity type the finder was created with, which XenForo's own `@return Finder` on
 `order()` lost; the schema `Column`'s setters are declared the same way.
 An add-on's own finder carries an entity type only if it declares one, `@extends Finder<Thing>` as

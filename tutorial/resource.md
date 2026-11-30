@@ -187,7 +187,7 @@ vendor/bin/xenforo-phpstan generate
 
 The first line installs PHPStan and the package into the add-on's own `vendor/`, which is where
 PHPStan must run from. The second finds the forum itself, which should be four directories up from 
-where your addon is installed and writes the three generated files into the forum's
+where your addon is installed and writes the generated files into the forum's
 `internal_data/phpstan/`. It prints what it wrote: on a 2.3.13 install with a handful of add-ons
 that is around nine hundred legacy names and however many class extensions the install has.
 
