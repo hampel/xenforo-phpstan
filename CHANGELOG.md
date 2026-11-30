@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.3.1 (2026-12-01)
 
 - `generate --check` no longer reports a set as out of date because it was generated through
   another path to the same forum, as one mounted in a container is when checked from its host.
