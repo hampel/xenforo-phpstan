@@ -305,7 +305,9 @@ add-on or to this package.** PHP 8.5 deprecates
 as `int|null` is reported as a possibly invalid array key. One add-on that was clean at level
 max reported 14 the day its command-line PHP became 8.5, on every release of this package it
 tried, and none under `phpVersion: 80300`. The reports are true of 8.5: narrow the key, or set
-`phpVersion` to the range the add-on supports if that stops below it.
+`phpVersion` to the range the add-on supports if that stops below it. PHPStan's own version
+moves it as well: 2.3.1 reports a nullable key under 8.5 and 2.3.7 does not, measured on the
+same file, so two machines on different patch releases can disagree about an unchanged add-on.
 
 ### Supporting XenForo 2.2
 
