@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.3.0 (2026-12-01)
 
 - `generate --check` notices a class extension added, removed or switched off since the set was
   generated, and a class renamed, and names each one. It applied only the test PHPStan applies,
