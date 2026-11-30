@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- `generate --check` notices a class extension added, removed or switched off since the set was
+  generated, and a class renamed, and names each one. It applied only the test PHPStan applies,
+  which is the XenForo version, so a set that was missing a new extension read as current. It
+  now builds the set in memory as well and compares it with the files, writing nothing; the set
+  needs nothing new in it, so one written by any release can be checked, and nothing has to be
+  regenerated. A set that another release of this package wrote may differ for that reason
+  alone, and is reported the same way
+
 ## 1.2.1 (2026-11-30)
 
 - A BB code renderer's `render()` and `renderAst()` return a string

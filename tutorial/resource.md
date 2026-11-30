@@ -197,7 +197,8 @@ extension in any add-on.** A set left over from a previous XenForo version is re
 tolerated: PHPStan stops with one error naming both versions and the command to run. A set that
 predates a new class extension reports that extension's `XFCP_` parent as unknown, which is loud
 enough. Or stop remembering altogether and run `generate` in front of every analysis, as the Run
-section below shows. To ask whether the set is current without touching it:
+section below shows. To ask whether the set is current without touching it, class extensions
+included:
 
 ```bash
 vendor/bin/xenforo-phpstan generate --check

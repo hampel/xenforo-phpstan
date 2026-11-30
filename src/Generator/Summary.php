@@ -24,4 +24,23 @@ final class Summary
         public readonly string $generated,
     ) {
     }
+
+    /** The same counts for a set that was already there and was left as it was. */
+    public function unchanged(string $generated): self
+    {
+        return new self(
+            $this->versionId,
+            $this->aliases,
+            $this->abstractAliases,
+            $this->skippedAliases,
+            $this->extensions,
+            $this->legacyExtensions,
+            $this->extendedClasses,
+            $this->inactiveExtensions,
+            $this->fakeBaseExtensions,
+            $this->optionsClass,
+            false,
+            $generated,
+        );
+    }
 }

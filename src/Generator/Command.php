@@ -22,9 +22,11 @@ final class Command
         after upgrading XenForo or changing a class extension - or in front of every
         analysis: it writes nothing when the set already there is current.
 
-          --check     write nothing; report whether the set already there is one PHPStan
-                      will accept for this forum. Exit 0 when it is current, 1 when it
-                      is missing, stale or from an older release, with the reason
+          --check     write nothing; report whether the set already there is the one
+                      `generate` would write for this forum now. Exit 0 when it is, 1
+                      when it is missing, from an older release or another XenForo, or
+                      a class extension or renamed class has changed since, with the
+                      reason
           --root=DIR  the forum root. Default: XF_ROOT from the environment, else four
                       directories above the working directory, where a forum is from
                       an add-on at <root>/src/addons/<Vendor>/<AddOn>
@@ -119,7 +121,8 @@ final class Command
     /**
      * The question PHPStan asks on first use, asked without writing: several add-ons on one
      * forum share the set, so a session wanting to know it is current should not have to
-     * regenerate it under the others to find out. The loader's own refusals are the answer.
+     * regenerate it under the others to find out. The loader's own refusals come first; a set
+     * it accepts is then compared with the one the generator would write.
      *
      * @param  resource  $stdout
      * @param  resource  $stderr
@@ -135,6 +138,30 @@ final class Command
             $extended = $classes->extensions();
         } catch (Throwable $e) {
             fwrite($stderr, $e->getMessage() . "\n");
+
+            return 1;
+        }
+
+        // The loader accepts the set. Whether it is still the forum's is asked of the generator,
+        // which builds the set again and writes nothing.
+        try {
+            $differences = (new Generator($root))->differences($out);
+        } catch (Throwable $e) {
+            fwrite($stderr, $e->getMessage() . "\n");
+
+            return 1;
+        }
+
+        if ($differences !== []) {
+            fwrite($stderr, sprintf(
+                "hampel/xenforo-phpstan: the set at %s%s is out of date for the forum at %s. Run `vendor/bin/xenforo-phpstan generate` again.\n",
+                $out,
+                $generated === null ? '' : ', generated ' . $generated . ',',
+                $root,
+            ));
+            foreach ($differences as $difference) {
+                fwrite($stderr, '  ' . $difference . "\n");
+            }
 
             return 1;
         }

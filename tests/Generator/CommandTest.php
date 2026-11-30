@@ -142,6 +142,61 @@ final class CommandTest extends TestCase
         $this->assertStringContainsString('was written by an older release of this package', $stderr);
     }
 
+    public function testCheckReportsAClassExtensionAddedSinceTheSetWasGenerated(): void
+    {
+        $this->runCommand('generate', '--root=' . Fixture::forum(), '--out=' . $this->out);
+        // The set as it was before Acme/Demo registered its extension of the user repository:
+        // same XenForo, same format, so the loader accepts it and PHPStan would run on it.
+        $classes = $this->out . '/classes.php';
+        $data = require $classes;
+        $this->assertIsArray($data);
+        $this->assertIsArray($data['extensions']);
+        unset($data['extensions']['XF\\Repository\\UserRepository']);
+        $stale = "<?php\n\nreturn " . var_export($data, true) . ";\n";
+        $this->assertNotFalse(file_put_contents($classes, $stale));
+
+        [$code, $stdout, $stderr] = $this->runCommand('generate', '--check', '--root=' . Fixture::forum(), '--out=' . $this->out);
+
+        $this->assertSame(1, $code);
+        $this->assertSame('', $stdout);
+        $this->assertStringContainsString('is out of date for the forum at ' . Fixture::forum(), $stderr);
+        $this->assertStringContainsString('class extension added since: Acme\\Demo\\XF\\Repository\\User on XF\\Repository\\UserRepository (Acme/Demo)', $stderr);
+        $this->assertStringNotContainsString('removed since', $stderr);
+        $this->assertStringContainsString('classes.php is not what `generate` would write now', $stderr);
+        $this->assertSame($stale, file_get_contents($classes));
+    }
+
+    public function testCheckReportsAStubThatIsNotTheForums(): void
+    {
+        $this->runCommand('generate', '--root=' . Fixture::forum(), '--out=' . $this->out);
+        // An extension switched off since changes only the hint stub's counterpart in the map;
+        // one whose parent changed, or a set an earlier release wrote, changes only a stub.
+        $stub = $this->out . '/class-extensions.stub.php';
+        $this->assertNotFalse(file_put_contents($stub, "<?php\n// a set from before an extension was added\n"));
+
+        [$code, , $stderr] = $this->runCommand('generate', '--check', '--root=' . Fixture::forum(), '--out=' . $this->out);
+
+        $this->assertSame(1, $code);
+        $this->assertStringContainsString('class-extensions.stub.php is not what `generate` would write now', $stderr);
+        $this->assertStringNotContainsString('classes.php is not', $stderr);
+        $this->assertStringNotContainsString('since:', $stderr);
+    }
+
+    public function testCheckAcceptsASetGeneratedInAnotherMinute(): void
+    {
+        $this->runCommand('generate', '--root=' . Fixture::forum(), '--out=' . $this->out);
+        foreach (['legacy-aliases.stub.php', 'class-extensions.stub.php', 'classes.php'] as $name) {
+            $file = $this->out . '/' . $name;
+            $dated = (string) preg_replace('/\d{4}-\d{2}-\d{2} \d{2}:\d{2} UTC/', '2000-01-01 00:00 UTC', (string) file_get_contents($file));
+            $this->assertNotFalse(file_put_contents($file, $dated));
+        }
+
+        [$code, $stdout, $stderr] = $this->runCommand('generate', '--check', '--root=' . Fixture::forum(), '--out=' . $this->out);
+
+        $this->assertSame(0, $code, $stderr);
+        $this->assertStringContainsString('classes.php is current, generated 2000-01-01 00:00 UTC', $stdout);
+    }
+
     public function testADirectoryWithoutXenForoInItIsRefusedByName(): void
     {
         [$code, , $stderr] = $this->runCommand('generate', '--root=' . $this->out);

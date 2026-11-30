@@ -79,6 +79,83 @@ final class Generator
 
     public function generate(string $out): Summary
     {
+        [$files, , $summary] = $this->build();
+
+        if (! is_dir($out) && ! @mkdir($out, 0775, true)) {
+            throw new RuntimeException(sprintf('Could not create %s.', $out));
+        }
+
+        // Written only when something other than the date differs, so that running this in
+        // front of every analysis costs nothing: PHPStan's result cache records the hash of
+        // every stub file and starts over when one has changed, and a new date is a new hash.
+        $generated = $this->generatedDate($out . '/' . self::CLASSES);
+        if ($generated !== null && $this->differing($out, $files) === []) {
+            return $summary->unchanged($generated);
+        }
+
+        foreach ($files as $name => $contents) {
+            $this->write($out . '/' . $name, $contents);
+        }
+
+        return $summary;
+    }
+
+    /**
+     * How the set at a directory differs from the one generate() would write there now, one
+     * line per difference and none when it is current. Nothing is written. The version id and
+     * the format are the loader's to refuse; this is what it cannot see without booting the
+     * forum: a class extension added, removed or switched off, or a class renamed, since.
+     *
+     * @return list<string>
+     */
+    public function differences(string $out): array
+    {
+        [$files, $now] = $this->build();
+
+        $differing = $this->differing($out, $files);
+        if ($differing === []) {
+            return [];
+        }
+
+        $lines = [];
+        if (in_array(self::CLASSES, $differing, true)) {
+            $then = @include $out . '/' . self::CLASSES;
+            if (is_array($then)) {
+                $was = self::extensionLines($then['extensions'] ?? null);
+                $is = self::extensionLines($now['extensions']);
+                foreach (array_diff($is, $was) as $line) {
+                    $lines[] = 'class extension added since: ' . $line;
+                }
+                foreach (array_diff($was, $is) as $line) {
+                    $lines[] = 'class extension removed since: ' . $line;
+                }
+
+                $was = is_array($then['aliases'] ?? null) ? $then['aliases'] : [];
+                $is = $now['aliases'];
+                $added = count(array_diff_key($is, $was));
+                $removed = count(array_diff_key($was, $is));
+                if ($added + $removed > 0) {
+                    $lines[] = sprintf('legacy class names: %d added and %d removed since', $added, $removed);
+                }
+            }
+        }
+
+        foreach ($differing as $name) {
+            $lines[] = is_file($out . '/' . $name)
+                ? sprintf('%s is not what `generate` would write now', $name)
+                : sprintf('%s does not exist', $name);
+        }
+
+        return $lines;
+    }
+
+    /**
+     * The set as it would be written: each file's contents by its name, and what was counted.
+     *
+     * @return array{array<string, string>, array{aliases: array<string, string>, extensions: array<string, list<array{class: string, addon: string}>>}, Summary}
+     */
+    private function build(): array
+    {
         if (! self::isForum($this->root)) {
             throw new RuntimeException(sprintf('%s is not a XenForo root: no src/XF.php.', $this->root));
         }
@@ -177,10 +254,6 @@ final class Generator
         }
         ksort($map);
 
-        if (! is_dir($out) && ! @mkdir($out, 0775, true)) {
-            throw new RuntimeException(sprintf('Could not create %s.', $out));
-        }
-
         // XenForo's own file, byte for byte, where the forum has one.
         $source = $this->root . '/src/XF/Options.php';
         $options = is_file($source) ? @file_get_contents($source) : null;
@@ -188,42 +261,32 @@ final class Generator
             throw new RuntimeException(sprintf('Could not read %s.', $source));
         }
 
+        $data = [
+            'format' => Classes::FORMAT,
+            'xenforo' => ['versionId' => \XF::$versionId, 'root' => $this->root],
+            'generated' => $now,
+            'aliases' => $aliases,
+            'extensions' => $map,
+        ];
+
         $files = [
-            $out . '/' . self::ALIASES_STUB => $aliasStub->render([
+            self::ALIASES_STUB => $aliasStub->render([
                 ...$header,
                 sprintf('Source: \XF::getAliasForClass() over src/XF and src/addons. %d aliases, %d skipped as undeclarable names.', $aliasStub->count(), count($skipped)),
             ]),
-            $out . '/' . self::EXTENSIONS_STUB => $extensionStub->render([
+            self::EXTENSIONS_STUB => $extensionStub->render([
                 ...$header,
                 sprintf('Source: every _data/class_extensions.xml under src/addons. %d class extensions.', $extensionStub->count()),
             ]),
-            $out . '/' . self::CLASSES => "<?php\n\n// " . implode("\n// ", $header) . "\n\nreturn " . var_export([
-                'format' => Classes::FORMAT,
-                'xenforo' => ['versionId' => \XF::$versionId, 'root' => $this->root],
-                'generated' => $now,
-                'aliases' => $aliases,
-                'extensions' => $map,
-            ], true) . ";\n",
-            $out . '/' . self::OPTIONS => $options ?? "<?php\n\n// " . implode("\n// ", [
+            self::CLASSES => "<?php\n\n// " . implode("\n// ", $header) . "\n\nreturn " . var_export($data, true) . ";\n",
+            self::OPTIONS => $options ?? "<?php\n\n// " . implode("\n// ", [
                 ...$header,
                 'This XenForo has no src/XF/Options.php: its options are a plain ArrayObject, so',
                 'there is no XF\\Options class to declare and this file declares nothing.',
             ]) . "\n",
         ];
 
-        // Written only when something other than the date differs, so that running this in
-        // front of every analysis costs nothing: PHPStan's result cache records the hash of
-        // every stub file and starts over when one has changed, and a new date is a new hash.
-        $generated = $this->generatedDate($out . '/' . self::CLASSES);
-        $written = $generated === null || ! $this->unchanged($files);
-        if ($written) {
-            $generated = $now;
-            foreach ($files as $path => $contents) {
-                $this->write($path, $contents);
-            }
-        }
-
-        return new Summary(
+        return [$files, $data, new Summary(
             versionId: \XF::$versionId,
             aliases: $aliasStub->count(),
             abstractAliases: $abstract,
@@ -234,9 +297,9 @@ final class Generator
             inactiveExtensions: $inactive,
             fakeBaseExtensions: $fakeBased,
             optionsClass: $options !== null,
-            written: $written,
-            generated: $generated,
-        );
+            written: true,
+            generated: $now,
+        )];
     }
 
     /**
@@ -405,18 +468,42 @@ final class Generator
     }
 
     /**
-     * @param  array<string, string>  $files  path => the contents about to be written
+     * The files of a set whose contents, their date apart, are not those given.
+     *
+     * @param  array<string, string>  $files  name => the contents generate() would write
+     * @return list<string>
      */
-    private function unchanged(array $files): bool
+    private function differing(string $out, array $files): array
     {
-        foreach ($files as $path => $contents) {
-            $existing = @file_get_contents($path);
+        $differing = [];
+        foreach ($files as $name => $contents) {
+            $existing = @file_get_contents($out . '/' . $name);
             if ($existing === false || self::undated($existing) !== self::undated($contents)) {
-                return false;
+                $differing[] = $name;
             }
         }
 
-        return true;
+        return $differing;
+    }
+
+    /**
+     * The extension map of a classes.php as one line per extension, for telling two apart.
+     *
+     * @return list<string>
+     */
+    private static function extensionLines(mixed $map): array
+    {
+        $lines = [];
+        foreach (is_array($map) ? $map : [] as $class => $extensions) {
+            foreach (is_array($extensions) ? $extensions : [] as $extension) {
+                if (is_array($extension) && is_string($extension['class'] ?? null)) {
+                    $addon = $extension['addon'] ?? null;
+                    $lines[] = sprintf('%s on %s%s', $extension['class'], $class, is_string($addon) ? ' (' . $addon . ')' : '');
+                }
+            }
+        }
+
+        return $lines;
     }
 
     /** The date a set already there was generated, or null when there is none to read. */

@@ -265,6 +265,18 @@ tests/Fixtures/forum/   the stand-in XenForo install
   the test PHPStan applies on first use, and its messages already name both version ids and the
   command to run; `--check` constructs the loader against the set and prints what it throws. A
   second implementation of the staleness test would be a second place for it to drift.
+- **`--check` then compares the set with the one the generator would write, and stores no
+  fingerprint to do it.** A hash of the class extension files recorded in `classes.php` was the
+  first design. The set is per forum and shared by add-ons on different releases, and some chain
+  `generate` in front of every analysis: an older generator would write the map without the
+  hash, a newer one would see a difference and rewrite all of it, and each rewrite is a full
+  analysis for everybody. So `Generator::differences()` builds the set in memory, as
+  `generate()` does, and compares it with the files, their date apart; it needs nothing a set
+  from any release lacks, and it sees a renamed class and a changed parent as well as an
+  extension. The loader does not make the comparison: it would mean booting the forum in every
+  PHPStan worker, and one add-on's new extension would stop every other add-on's run until the
+  shared set was regenerated. A set written by another release of this package can differ for
+  that reason alone, and the answer is the same: run `generate`.
 
 ## Traps met while building it
 

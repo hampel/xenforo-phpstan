@@ -74,9 +74,11 @@ analysis, ask whether it is still current:
 vendor/bin/xenforo-phpstan generate --check
 ```
 
-It writes nothing and applies the test PHPStan applies on first use: exit 0 and the generated
-date when the set is current, exit 1 and the reason when it is missing, stale or written by an
-older release.
+It writes nothing: exit 0 and the generated date when the set is the one `generate` would write
+now, exit 1 and the reason when it is not. It applies the test PHPStan applies on first use,
+which refuses a set that is missing, written by an older release or generated for another
+XenForo, and then builds the set again in memory and compares, which is what notices a class
+extension added, removed or switched off since, naming each one.
 
 ## Configuration
 
@@ -812,10 +814,11 @@ A tag whose definition has `has_option` set to `yes` never arrives with a null o
   `vendor/` is scanned, by design, so a class that extends a sibling add-on and calls a library
   the sibling vendors is `class.notFound`. Exclude that code from analysis; it runs in the
   sibling's context, not this add-on's.
-- **A stale generated set is detected only for a XenForo upgrade.** A class extension added after
-  generation is reported as an unknown `XFCP_` parent, which is loud enough; one removed is simply
-  still offered. `generate --check` asks the same question and no more, which is why the
-  Installation section runs `generate` in front of every analysis instead.
+- **PHPStan itself refuses a stale generated set only for a XenForo upgrade.** A class extension
+  added after generation is reported as an unknown `XFCP_` parent, which is loud enough; one
+  removed is simply still offered. `generate --check` does notice both, and names them, but
+  only when it is run, which is why the Installation section runs `generate` in front of every
+  analysis instead.
 - **A docblock between an attribute and its method is not read.** Written under
   `#[DataProvider('rows')]` and above the method, a `@param array<string, int>` is ignored and the
   parameter is reported as an untyped array, with nothing to say why; put the docblock above the
