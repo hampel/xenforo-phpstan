@@ -576,8 +576,9 @@ which reads as neither, so the stub gives each its own; and `Util\Ip`'s deprecat
 path returns true, and its `parseIpRangeString()`, documented `array|bool` with the keys in
 prose, where the result is false or one array of six known keys. Each is held
 by a fixture class carrying XenForo's docblock, and every one is reported against the previous
-stub. The finder's fluent methods are declared as returning `static`, so a chain keeps the entity type the finder was created with, which XenForo's
-own `@return Finder` on `order()` lost; the schema `Column`'s setters are declared the same way.
+stub. The finder's fluent methods are declared as returning `static`, so a chain keeps the entity
+type the finder was created with, which XenForo's own `@return Finder` on `order()` lost; the
+schema `Column`'s setters are declared the same way.
 An add-on's own finder carries an entity type only if it declares one, `@extends Finder<Thing>` as
 XenForo's finders do; `xf-dev:entity-class-properties` writes nothing for a finder, and one without
 the line fetches `Entity`.
