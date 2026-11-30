@@ -865,6 +865,27 @@ class Typed extends AbstractController
     {
     }
 
+    /**
+     * A form action's steps chain, a reroute is a reroute, and a URL segment is a string.
+     */
+    public function formsAndReroutes(User $user, \XF\Mvc\RouteMatch $match): void
+    {
+        $form = $this->formAction();
+        $step = static fn (): bool => true;
+        $this->takesBool($form->basicEntitySave($user, ['username' => 'x'])->run());
+        $this->takesFormAction($form->setup($step)->validate($step)->apply($step)->complete($step));
+        $this->takesFormAction($form->setupEntityInput($user, [])->validateEntity($user)->saveEntity($user)->applyInTransaction()->logError('x'));
+        $this->takesBool($form->isUsingTransaction());
+        $this->takesReroute($this->rerouteController(self::class, 'edit', []));
+        $this->takesReroute($this->reroute($match));
+        $this->takesReroute($this->reroutePath('members/'));
+        $this->takesString($this->app()->router('public')->prepareStringForUrl($user->username));
+    }
+
+    private function takesReroute(\XF\Mvc\Reply\Reroute $value): void
+    {
+    }
+
     private function takesFormAction(\XF\Mvc\FormAction $value): void
     {
     }

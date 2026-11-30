@@ -537,8 +537,11 @@ and its two alias maps, `Controller::formAction()`, the account controller's
 provider's `$app`, the finder's `columnSqlName()` and `quote()`, `Structure`'s `$table`,
 `XF::$DS`, `config()` with no key, `Entity::toArray()`, `AddOn::getInstalledAddOn()`,
 `escapeLike()` on the adapter and the finder, the controller's `$request` and `buildLinkHash()`,
-`Language::phrase()` and `dateTime()`, `Request::getRequestMethod()`, and
-`UserRepository::getUsersByNames()`, documented as a bare collection.
+`Language::phrase()` and `dateTime()`, `Request::getRequestMethod()`, the controller's
+`reroute()`, `rerouteController()` and `reroutePath()`, every step of a `FormAction`, which
+returns the action so that `->basicEntitySave(...)->run()` chains, `run()` itself,
+`Router::prepareStringForUrl()`, and `UserRepository::getUsersByNames()`, documented as a bare
+collection.
 Below level 7 that costs nothing; at level 7 and above each result is `mixed`, and everything it
 is passed to is reported. `stubs/core.stub` restates them with the type the method body returns,
 read from 2.3.13.

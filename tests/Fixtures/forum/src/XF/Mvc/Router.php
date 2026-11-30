@@ -8,4 +8,10 @@ class Router
     {
         return (string) $link;
     }
+
+    // As XenForo declares it: undocumented, ending in urlencode().
+    public function prepareStringForUrl($string, $romanizeOverride = null)
+    {
+        return urlencode(strval($string));
+    }
 }

@@ -429,10 +429,94 @@ namespace XF\Mvc {
     use XF\Mvc\Reply\Exception;
     use XF\Mvc\Reply\Message;
     use XF\Mvc\Reply\Redirect;
+    use XF\Mvc\Reply\Reroute;
     use XF\Mvc\Reply\View;
 
-    /** Declared so that formAction() below may name it. */
-    class FormAction {}
+    // Declared so that reroute() below may take it.
+    class RouteMatch {}
+
+    /**
+     * The form action's steps, each of which returns the action so that they chain, and none of
+     * which XenForo documents; run() is what ends the chain.
+     */
+    class FormAction
+    {
+        /**
+         * @return $this
+         */
+        public function setup(\Closure $setup) {}
+
+        /**
+         * @param array<string, mixed> $input
+         *
+         * @return $this
+         */
+        public function setupEntityInput(\XF\Mvc\Entity\Entity $entity, array $input) {}
+
+        /**
+         * @return $this
+         */
+        public function validate(\Closure $validate) {}
+
+        /**
+         * @return $this
+         */
+        public function validateEntity(\XF\Mvc\Entity\Entity $entity) {}
+
+        /**
+         * @return $this
+         */
+        public function apply(\Closure $apply) {}
+
+        /**
+         * @return $this
+         */
+        public function saveEntity(\XF\Mvc\Entity\Entity $entity) {}
+
+        /**
+         * @return $this
+         */
+        public function complete(\Closure $complete) {}
+
+        /**
+         * @param array<string, mixed> $input
+         *
+         * @return $this
+         */
+        public function basicEntitySave(\XF\Mvc\Entity\Entity $entity, array $input) {}
+
+        /**
+         * @return $this
+         */
+        public function basicValidateServiceSave(\XF\Service\AbstractService $service, ?\Closure $setup = null) {}
+
+        /**
+         * @return $this
+         */
+        public function applyInTransaction(?\XF\Db\AbstractAdapter $db = null) {}
+
+        /**
+         * @param mixed $error
+         * @param mixed $key
+         *
+         * @return $this
+         */
+        public function logError($error, $key = null) {}
+
+        /**
+         * @return bool
+         */
+        public function isUsingTransaction() {}
+
+        /**
+         * False where a step logged an error and the caller asked not to be thrown at.
+         *
+         * @param mixed $throwOnError
+         *
+         * @return bool
+         */
+        public function run($throwOnError = true) {}
+    }
 
     abstract class Controller
     {
@@ -465,6 +549,27 @@ namespace XF\Mvc {
          * @return ($key is array ? array<string, mixed> : mixed)
          */
         public function filter($key, $type = null, $default = null) {}
+
+        /**
+         * @return Reroute
+         */
+        public function reroute(RouteMatch $match) {}
+
+        /**
+         * @param mixed $controller
+         * @param mixed $action
+         * @param mixed $params
+         *
+         * @return Reroute
+         */
+        public function rerouteController($controller, $action, $params = []) {}
+
+        /**
+         * @param mixed $path
+         *
+         * @return Reroute
+         */
+        public function reroutePath($path) {}
 
         /**
          * A hash sign and the application's redirect hash.
@@ -544,6 +649,16 @@ namespace XF\Mvc {
          * @return string
          */
         public function buildLink($link, $data = null, array $parameters = [], $hash = null) {}
+
+        /**
+         * The string as a URL segment: transliterated, lower-cased, hyphenated and encoded.
+         *
+         * @param mixed $string
+         * @param mixed $romanizeOverride
+         *
+         * @return string
+         */
+        public function prepareStringForUrl($string, $romanizeOverride = null) {}
     }
 }
 
@@ -568,6 +683,8 @@ namespace XF\Mvc\Reply {
     class Message extends AbstractReply
     {
     }
+
+    class Reroute extends AbstractReply {}
 
     class Redirect extends AbstractReply
     {
@@ -1559,6 +1676,9 @@ namespace XF\ConnectedAccount\Provider {
 }
 
 namespace XF\Service {
+
+    // Declared so that FormAction::basicValidateServiceSave() may take it.
+    abstract class AbstractService {}
 
     trait ValidateAndSavableTrait
     {

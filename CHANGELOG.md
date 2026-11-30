@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.11.16 (2026-11-30)
+
+- A `FormAction`'s steps return the action, so a chain such as
+  `$form->basicEntitySave($entity, $input)->run()` is typed: `setup()`, `setupEntityInput()`,
+  `validate()`, `validateEntity()`, `apply()`, `saveEntity()`, `complete()`,
+  `basicEntitySave()`, `basicValidateServiceSave()`, `applyInTransaction()` and `logError()`
+  are `$this`, `run()` and `isUsingTransaction()` a bool
+- The controller's `reroute()`, `rerouteController()` and `reroutePath()` return a `Reroute`,
+  and `Router::prepareStringForUrl()` a string. Reported by an adopter at level max
+
 ## 0.11.15 (2026-11-30)
 
 - `filter('name', [...])`, an array of filters given for one name, is an array shape as

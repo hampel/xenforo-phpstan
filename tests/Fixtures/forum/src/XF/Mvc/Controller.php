@@ -36,6 +36,22 @@ abstract class Controller
         return $this->request()->filter($key, $type, $default);
     }
 
+    // As XenForo declares the three: no return documented.
+    public function reroute(RouteMatch $match)
+    {
+        return new Reply\Reroute();
+    }
+
+    public function rerouteController($controller, $action, $params = [])
+    {
+        return $this->reroute(new RouteMatch());
+    }
+
+    public function reroutePath($path)
+    {
+        return $this->reroute(new RouteMatch());
+    }
+
     // As XenForo declares it: undocumented.
     public function buildLinkHash($hash)
     {
