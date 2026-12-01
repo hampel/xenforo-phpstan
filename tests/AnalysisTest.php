@@ -308,17 +308,19 @@ final class AnalysisTest extends TestCase
         // stderr is kept apart: PHPStan writes advice there that is not JSON. No shell is
         // involved, so the same call runs on Windows, where `cd` does not change drive and
         // vendor/bin/phpstan is a PHP file nothing knows how to execute by name.
+        // Both streams go to files: nothing here reads a pipe, and PHPStan 2.1.22 does not know
+        // what proc_open() leaves in its by-reference argument.
+        $stdout = $this->work . '/stdout.txt';
         $stderr = $this->work . '/stderr.txt';
         $process = proc_open(
             [PHP_BINARY, dirname(__DIR__) . '/vendor/bin/phpstan', 'analyse', '-c', $config, '--no-progress', '--error-format=json'],
-            [1 => ['pipe', 'w'], 2 => ['file', $stderr, 'w']],
+            [1 => ['file', $stdout, 'w'], 2 => ['file', $stderr, 'w']],
             $pipes,
             dirname(__DIR__),
         );
         $this->assertIsResource($process, 'PHPStan could not be started.');
-        $output = (string) stream_get_contents($pipes[1]);
-        fclose($pipes[1]);
         proc_close($process);
+        $output = (string) file_get_contents($stdout);
 
         $result = json_decode($output, true);
 
