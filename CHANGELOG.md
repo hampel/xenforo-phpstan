@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Tests only: `crates.neon` is now exercised by the end-to-end run, which also checks that each
+  class it names exists. Nothing in the package changed
+
 ## 1.3.2 (2026-12-01)
 
 - On Windows `generate` wrote an alias stub with no aliases, from 0.11.1, so every legacy class

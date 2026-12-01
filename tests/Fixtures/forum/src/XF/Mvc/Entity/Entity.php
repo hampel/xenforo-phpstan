@@ -66,13 +66,6 @@ abstract class Entity implements \ArrayAccess
         return true;
     }
 
-    /**
-     * @template T of Behavior
-     *
-     * @param class-string<T> $behavior
-     *
-     * @return T
-     */
     public function getRelation($key)
     {
         return null;
@@ -88,6 +81,13 @@ abstract class Entity implements \ArrayAccess
         return [];
     }
 
+    /**
+     * @template T of Behavior
+     *
+     * @param class-string<T> $behavior
+     *
+     * @return T
+     */
     public function getBehavior($behavior)
     {
         return new $behavior();

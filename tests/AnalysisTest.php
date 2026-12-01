@@ -45,6 +45,10 @@ final class AnalysisTest extends TestCase
         }
 
         $this->assertSame([
+            // One read of each class crates.neon names; the test below includes that file.
+            'Crated.php:17 Access to an undefined property XF\Mvc\ParameterBag::$thread_id.',
+            'Crated.php:18 Access to an undefined property XF\Entity\User::$no_such_column.',
+            'Crated.php:19 Access to an undefined property XF\Options::$noSuchOption.',
             'Demo.php:34 Call to an undefined method Acme\Demo\Repository\Widget::noSuchMethod().',
             'Demo.php:35 Call to an undefined method Acme\Demo\XF\Entity\User::noSuchMethodEither().',
             // An identifier that cannot be typed leaves PHPStan's own answer, the base type, standing.
@@ -87,6 +91,37 @@ final class AnalysisTest extends TestCase
             // A class only a worktree under a dot directory declares: dot directories are not scanned.
             'Other.php:31 Instantiated class Acme\Other\Repository\GadgetRepository not found.',
         ], $messages);
+    }
+
+    public function testTheCratesFileSilencesAnUndefinedPropertyOnEachClassItNames(): void
+    {
+        $package = dirname(__DIR__);
+
+        // PHPStan accepts a crate class that does not exist and says nothing, so a mistyped or
+        // renamed name in crates.neon would silence nothing and fail nothing.
+        preg_match_all('/^\s+- (XF\\\\\S+)$/m', (string) file_get_contents($package . '/crates.neon'), $crated);
+        $this->assertSame(['XF\Options', 'XF\Mvc\Entity\Entity', 'XF\Mvc\ParameterBag'], $crated[1]);
+        foreach ($crated[1] as $class) {
+            $this->assertFileExists($this->forum() . '/src/' . str_replace('\\', '/', $class) . '.php');
+        }
+
+        $plain = $this->messages($this->analyse($this->addonConfig()));
+        $withCrates = $this->messages($this->analyse(str_replace(
+            "- {$package}/extension.neon\n",
+            "- {$package}/extension.neon\n    - {$package}/crates.neon\n",
+            $this->addonConfig(),
+        )));
+
+        $undefined = '/Access to an undefined property XF\\\\(Options|Mvc\\\\ParameterBag|Entity\\\\User)::/';
+
+        // One per class in Crated.php, and the core option in Typed.php.
+        $this->assertCount(4, $this->matching($undefined, $plain), implode("\n", $plain));
+        $this->assertSame([], $this->matching($undefined, $withCrates), implode("\n", $withCrates));
+
+        // A crate only removes reports. What else it removes differs across the PHPStan range:
+        // the lowest release answers a crated entity before any extension, so the added
+        // column's type is lost there too.
+        $this->assertSame([], array_values(array_diff($withCrates, $plain)));
     }
 
     public function testTheShortcutArgumentsAreNotReportedAtLevelSix(): void
@@ -328,6 +363,33 @@ final class AnalysisTest extends TestCase
 
         /** @var array{totals: array{file_errors: int}, files?: array<string, array{messages: list<array{line: int, message: string, identifier: string}>}>} $result */
         return $result;
+    }
+
+    /**
+     * @param array{files?: array<string, array{messages: list<array{line: int, message: string}>}>} $result
+     *
+     * @return list<string>
+     */
+    private function messages(array $result): array
+    {
+        $messages = [];
+        foreach ($result['files'] ?? [] as $file => $errors) {
+            foreach ($errors['messages'] as $error) {
+                $messages[] = basename($file) . ':' . $error['line'] . ' ' . $error['message'];
+            }
+        }
+
+        return $messages;
+    }
+
+    /**
+     * @param list<string> $messages
+     *
+     * @return list<string>
+     */
+    private function matching(string $pattern, array $messages): array
+    {
+        return array_values(array_filter($messages, fn (string $message): bool => preg_match($pattern, $message) === 1));
     }
 
     private function forum(): string

@@ -346,8 +346,12 @@ tests/Fixtures/forum/   the stand-in XenForo install
   fixture included `crates.neon` until 0.9.0, which made every entity a crate there and hid this
   until the lowest job ran on 2026-10-24: the current corner typed the added column, the lowest
   one reported `mixed given` on the same line. The fixture entities now declare their columns as
-  XenForo's do, and `crates.neon` is exercised by no test; the README states the two measured
-  behaviours rather than a version boundary nobody has measured.
+  XenForo's do; the README states the two measured behaviours rather than a version boundary
+  nobody has measured. `crates.neon` has a test of its own from 2026-12-01, which includes it
+  beside the fragment: each class it names must exist in the fixture, since PHPStan accepts a
+  crate class that does not exist and says nothing, one undefined read of each must go quiet,
+  and nothing may be reported that was not reported without it. That last assertion is all
+  the test says about the rest, because what else a crate removes differs between the corners.
 - **`XF\Options` is declared once per add-on, and the directory scan does not pick XenForo's.**
   Every `_output/option_hint.php` declares an empty `XF\Options` carrying that add-on's options as
   `@property` lines. On a forum with 26 of them the class in force had no `ArrayObject` methods,
