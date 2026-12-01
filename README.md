@@ -187,9 +187,12 @@ its `ArrayObject` methods, and carried some add-on's options or none depending o
 directories, so the class is the real one everywhere. The file it names is `generate`'s copy of
 `src/XF/Options.php`, because PHPStan stops on a scan file that does not exist and XenForo 2.3.0
 has no such class: there its options are a plain `ArrayObject`, the copy declares nothing, and
-the analysis runs. With no class behind it a hint stub types nothing on such a forum, and code
-that names `XF\Options` is reported for it, which is true of that release. An add-on then types
-its own options by listing its hint as a stub:
+the analysis runs. `\XF::options()` is that `ArrayObject` there, so every option read is
+reported as an undefined property of it, with or without a hint stub, which types nothing the
+code reads; that is true of that release, and an ignore for the report is the add-on's to
+write. Code that names `XF\Options` itself is an unknown class there unless some add-on's hint
+file is on the forum to declare it. Measured against the 2.3.0 source. On any later forum an
+add-on types its own options by listing its hint as a stub:
 
 ```yaml
 parameters:
