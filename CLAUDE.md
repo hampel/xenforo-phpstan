@@ -46,6 +46,13 @@ and verified against real add-ons on the day they were written; when XenForo cha
 them, the fixture will keep passing. Re-verify against a forum when touching the generator or
 `Shortcut::classFor()`.
 
+**A new XenForo release gets a read-only pass, and 2.3.14 had one on 2026-12-01.** Diff
+`src/XF` against the previous release; re-count the plugin actions, the save processes and the
+finder conditions; check that every member a stub names still exists and that no stubbed
+method in a changed file returns something else; run the generator. Nothing moved in 2.3.14:
+`src/XF/Finder` was identical, and the one change that touched a stub was XenForo adopting the
+`Request::getFile()` return this package had corrected.
+
 ## Structure
 
 ```text

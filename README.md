@@ -530,6 +530,10 @@ reported. `stubs/core.stub` restates each with the type the method body returns,
 2.3.13, and `stubs/db-schema.stub` does the same for the schema builder. The stub is the
 reference for the type itself; these are the members it types.
 
+Every reading here, and the plugin actions, save processes and finder conditions further down,
+was checked again against 2.3.14 on 2026-12-01: nothing moved. One correction below is
+XenForo's own from that release, which documents `Request::getFile()` as the stub does.
+
 | class | members |
 |---|---|
 | `XF` | `phrase()`, `config()` with no key, `$DS`, `getRootDirectory()`, `getSourceDirectory()`, `getAddOnDirectory()` |
