@@ -73,6 +73,14 @@ class XF
         return \XF::getSourceDirectory() . self::$DS . 'addons';
     }
 
+    /**
+     * @return \League\Flysystem\MountManager
+     */
+    public static function fs()
+    {
+        return self::app()->fs();
+    }
+
     // As XenForo declares it: undocumented, delegating to the application.
     public static function config($key = null)
     {

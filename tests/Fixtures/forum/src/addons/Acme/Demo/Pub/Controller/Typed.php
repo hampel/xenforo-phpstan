@@ -950,6 +950,49 @@ class Typed extends AbstractController
         $this->takesString(\XF\Util\File::stripRootPathPrefix('/srv/forum/src/XF.php'));
     }
 
+    /**
+     * The response's methods, eight of them a getter and a setter in one, and a listing of the
+     * forum's file system.
+     */
+    public function responsesAndListings(\XF\Http\Response $response, \League\Flysystem\FilesystemInterface $filesystem): void
+    {
+        $this->takesString($response->contentType());
+        $this->takesString($response->contentType('text/csv')->setDownloadFileName('x.csv')->contentType());
+        $this->takesInt($response->httpCode());
+        $this->takesInt($response->httpCode(404)->httpCode());
+        $this->takesBool($response->compressIfAble());
+        $this->takesBool($response->compressIfAble(false)->headerExists('X-Demo'));
+        $this->takesBool($response->header('X-Demo', '1')->body('x')->headerExists('X-Demo'));
+        $this->takesResponseStream($response->responseStream(null));
+        $this->takesResponseFile($response->responseFile('x.csv'));
+        $this->takesString($response->header('X-Demo'));        // ERROR: a header read is whatever was set, or false
+
+        foreach (\XF::fs()->listContents('data://demo') as $item) {
+            $this->takesString($item['path']);
+            $this->takesString($item['type']);
+            $this->takesString($item['filesystem']);
+            $this->takesInt($item['size'] ?? 0);
+            $this->takesString($item['extension'] ?? '');
+        }
+
+        foreach ($filesystem->listContents() as $item) {
+            $this->takesString($item['basename']);
+            $this->takesMixed($item['visibility']);               // ERROR: one adapter's key, not every listing's
+        }
+    }
+
+    private function takesMixed(mixed $value): void
+    {
+    }
+
+    private function takesResponseStream(\XF\Http\ResponseStream $value): void
+    {
+    }
+
+    private function takesResponseFile(\XF\Http\ResponseFile $value): void
+    {
+    }
+
     private function takesReroute(\XF\Mvc\Reply\Reroute $value): void
     {
     }

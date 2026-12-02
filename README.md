@@ -552,6 +552,7 @@ The request, the controller and what it returns:
 | `XF\Mvc\FormAction` | every step, which returns the action so that `->basicEntitySave(...)->run()` chains, and `run()` itself |
 | `XF\Mvc\Router` | `buildLink()`, `prepareStringForUrl()` |
 | `XF\Http\Request` | `filter()`, `getIp()`, `getUserAgent()`, `getBasePath()`, `getRequestMethod()` |
+| `XF\Http\Response` | the eight that read with no argument and set with one, `contentType()`, `charset()`, `httpCode()`, `header()`, `redirect()`, `body()`, `compressIfAble()`, `includeContentLength()`; the setters that return the response, `setDownloadFileName()` and the cookie methods among them; `headerExists()`, `responseFile()`, `responseStream()` |
 | `XF\Pub\Controller\AccountController` | `accountDetailsSaveProcess()`, `preferencesSaveProcess()` |
 | `XF\Api\Controller\AbstractController` | `apiResult()`, `apiSuccess()`, `apiBoolResult()`, `apiError()` |
 | `XF\Api\Mvc\Reply\ApiResult` | `getApiResult()` |
@@ -596,6 +597,7 @@ Add-ons, templates and the rest:
 | `XF\Str\Formatter` | `getLinkClassTarget()`, `getProxiedUrlIfActive()` |
 | `XF\Util\File` | `getTempFile()` and its three temp-path siblings, `canonicalizePath()`, `getCodeCachePath()`, `stripRootPathPrefix()` |
 | `XF\Spam\Checker\AbstractProvider` | `$app` |
+| `League\Flysystem\FilesystemInterface`, `MountManager` | `listContents()` |
 
 Documented types are corrected rather than transcribed where XenForo's own code contradicts the
 docblock, and the stub says so at each one. Each is held by a fixture class carrying XenForo's
@@ -650,6 +652,18 @@ of core's, and an array built from a nullable lookup is reported before it becom
 expected, the short circuit XenForo describes it for. `Templater::func()`, a template function
 called directly as a test does, is typed by an extension rather than a stub: the result is
 escaped, so a string, unless `$escape` is passed false, when it is whatever the function returned.
+
+The response sets and reads through one method: `contentType('text/csv')` returns the response,
+so a chain keeps its type, and `contentType()` returns the string. A header, a redirect and the
+body read back as whatever was set, so those three stay `mixed`, which level 9 reports where
+the undeclared method was quiet; `headers()` is left undeclared for that reason.
+`listContents()` is the one member typed that is not XenForo's: Flysystem 1.x, which XenForo
+bundles and `\XF::fs()` returns, documents a listing as a bare `array`. Each entry is declared
+with the keys every adapter gives, `type`, `path`, `dirname`, `basename` and `filename`, with
+`extension`, `timestamp` and `size` optional and `filesystem` added by the mount manager.
+`type` is a string, not `file` or `dir` alone, because the local adapter can answer `link`. A
+key only one adapter supplies, such as `visibility`, is not declared, and reading one is
+reported.
 
 The add-on object `AddOn\Manager::getById()` returns answers `$addOn->title` and
 `$addOn->version_string` by magic, nine keys of its own and then any column of the installed

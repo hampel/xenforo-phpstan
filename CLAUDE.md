@@ -184,6 +184,14 @@ tests/Fixtures/forum/   the stand-in XenForo install
   and given `void` as well, because a single-step setup returns nothing and PHPStan reported
   every one as a missing return; a stub's own `array` parameter is reported by the stub validator
   at the consumer's level, so a stub types the value even where XenForo does not.
+- **One stubbed member is not XenForo's, and it is typed by what every adapter gives.**
+  Flysystem 1.x, bundled in `src/vendor` and returned by `\XF::fs()`, documents
+  `listContents()` as a bare `array`; declined on 2026-11-27 as a vendored library and taken on
+  2026-12-02, when a third adopter met it. The shape is the keys `Util::pathinfo()` adds to
+  every entry plus the `type` and `path` the adapter contract requires, with the rest optional.
+  `type` is a string: the local adapter returns `SplFileInfo::getType()`. A shape is sealed, so
+  an adapter's own key is a report; the README says so. Re-read it if XenForo moves off 1.x,
+  where `listContents()` returns something else entirely.
 - **Container keys are declared by the add-on, not read from its closures.** An entry's type
   is whatever a closure registered at runtime returns. Scanning for `return new X(...)` would be
   checked rather than claimed, but it means parsing add-on code and fails on the first closure

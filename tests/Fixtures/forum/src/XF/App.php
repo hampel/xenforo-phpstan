@@ -79,6 +79,22 @@ class App implements \ArrayAccess
     }
 
     /**
+     * @return Http\Response
+     */
+    public function response()
+    {
+        return new Http\Response();
+    }
+
+    /**
+     * @return \League\Flysystem\MountManager
+     */
+    public function fs()
+    {
+        return new \League\Flysystem\MountManager();
+    }
+
+    /**
      * @return SimpleCache
      */
     public function simpleCache()

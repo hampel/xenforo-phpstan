@@ -77,6 +77,8 @@ final class AnalysisTest extends TestCase
             'Typed.php:766 Parameter #1 $value of method Acme\Demo\Pub\Controller\Typed::takesInt() expects int, string|XF\Phrase given.',
             // filter('name', [...]) is a shape, so a key filtered as str is a string.
             'Typed.php:837 Parameter #1 $value of method Acme\Demo\Pub\Controller\Typed::takesInt() expects int, string given.',
+            // A listing's entry declares the keys every adapter gives, and no adapter's own.
+            'Typed.php:980 Offset \'visibility\' does not exist on array{type: string, path: string, dirname: string, basename: string, filename: string, extension?: string, timestamp?: int, size?: int}.',
             // Container keys the add-on declared, read inside its sub-container: its own keys
             // through $this->container and through itself as an array, the application's
             // through the parent. An undeclared key, and its own key asked of the parent, are not here.
@@ -217,6 +219,10 @@ final class AnalysisTest extends TestCase
             'Typed.php:852 Parameter #1 $value of method Acme\Demo\Pub\Controller\Typed::takesUpload() expects XF\Http\Upload, XF\Http\Upload|false|null given.',
             // A core save process that is handed the form returns nothing, and is not typed.
             'Typed.php:931 Cannot call method run() on mixed.',
+            // A header read is whatever was set, or false.
+            'Typed.php:968 Parameter #1 $value of method Acme\Demo\Pub\Controller\Typed::takesString() expects string, mixed given.',
+            // A listing's entry declares the keys every adapter gives, and no adapter's own.
+            'Typed.php:980 Offset \'visibility\' does not exist on array{type: string, path: string, dirname: string, basename: string, filename: string, extension?: string, timestamp?: int, size?: int}.',
         ], $messages);
     }
 

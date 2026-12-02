@@ -1,7 +1,23 @@
 # Changelog
 
-## Unreleased
+## 1.4.0 (2026-12-02)
 
+- `XF\Http\Response` is typed, where XenForo declares no return on any of its methods. The
+  eight that read with no argument and set with one return the value or the response by which
+  it was: `contentType()` and `charset()` a string, `httpCode()` an int, `compressIfAble()` and
+  `includeContentLength()` a bool, and `header()`, `redirect()` and `body()` whatever was set.
+  The plain setters return the response, so `contentType('text/csv')->setDownloadFileName(...)`
+  chains; `responseFile()` and `responseStream()` return what they construct, and
+  `headerExists()` a bool. **At level 9, and only there, a value read through `header()`,
+  `redirect()` or `body()` is now reported as `mixed`**: the method was undeclared, which
+  level 9 leaves alone and level 10 already reported. `headers()` is left undeclared for that
+  reason, after a measured adopter read it in three assertions
+- `listContents()` on Flysystem's `FilesystemInterface` and `MountManager`, which `\XF::fs()`
+  returns, is a list of entries with the keys every adapter gives, where Flysystem 1.x
+  documents a bare `array`. `type` is a string and not two literals: the local adapter can
+  answer `link`. This is the first member typed that is not XenForo's own. **An add-on reading
+  a key only one adapter supplies, `visibility` for one, gets a new report**, as does one that
+  narrowed an entry with an inline `@var`, which may now read as already narrowed
 - Tests only: `crates.neon` is now exercised by the end-to-end run, which also checks that each
   class it names exists. Nothing in the package changed
 

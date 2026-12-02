@@ -2030,6 +2030,206 @@ namespace XF\Http {
          */
         public function requestUntrusted($method, $url, array $limits = [], $saveTo = null, array $options = [], &$error = null) {}
     }
+
+    // Declared so that the response's two factories below may name them.
+    class ResponseFile {}
+
+    class ResponseStream {}
+
+    // XenForo declares no return on any of these. Eight are a getter and a setter in one: with
+    // no argument, or null, each returns the current value, and otherwise itself.
+    // headers() is left undeclared on purpose: its values are whatever was set, and declaring
+    // them mixed reports every read of one at level 9, where the undeclared method is quiet.
+    class Response
+    {
+        /**
+         * @param mixed $contentType
+         * @param mixed $charset
+         *
+         * @return ($contentType is null ? string : $this)
+         */
+        public function contentType($contentType = null, $charset = null) {}
+
+        /**
+         * @param mixed $charset
+         *
+         * @return ($charset is null ? string : $this)
+         */
+        public function charset($charset = null) {}
+
+        /**
+         * @param mixed $httpCode
+         *
+         * @return ($httpCode is null ? int : $this)
+         */
+        public function httpCode($httpCode = null) {}
+
+        /**
+         * With no url this is header('Location'): whatever was set, or false.
+         *
+         * @param mixed $url
+         * @param mixed $httpCode
+         *
+         * @return ($url is null ? mixed : $this)
+         */
+        public function redirect($url = null, $httpCode = null) {}
+
+        /**
+         * The value read is whatever was set, a string or a list of them, or false.
+         *
+         * @param mixed $name
+         * @param mixed $value
+         * @param mixed $overwrite
+         *
+         * @return ($value is null ? mixed : $this)
+         */
+        public function header($name, $value = null, $overwrite = true) {}
+
+        /**
+         * @param mixed $name
+         *
+         * @return bool
+         */
+        public function headerExists($name) {}
+
+        /**
+         * @param mixed $fileName
+         * @param mixed $inline
+         *
+         * @return $this
+         */
+        public function setDownloadFileName($fileName, $inline = false) {}
+
+        /**
+         * @param mixed $fileName
+         * @param mixed $extension
+         *
+         * @return $this
+         */
+        public function setAttachmentFileParams($fileName, $extension = null) {}
+
+        /**
+         * @param mixed $name
+         *
+         * @return $this
+         */
+        public function removeHeader($name) {}
+
+        /**
+         * @param array<string, mixed> $headers
+         *
+         * @return $this
+         */
+        public function replaceHeaders(array $headers) {}
+
+        /**
+         * The body read is whatever was set: a string, or what the two factories below return.
+         *
+         * @param mixed $body
+         *
+         * @return ($body is null ? mixed : $this)
+         */
+        public function body($body = null) {}
+
+        /**
+         * @param mixed $fileName
+         *
+         * @return ResponseFile
+         */
+        public function responseFile($fileName) {}
+
+        /**
+         * @param mixed $resource
+         * @param mixed $length
+         *
+         * @return ResponseStream
+         */
+        public function responseStream($resource, $length = null) {}
+
+        /**
+         * @param mixed $compress
+         *
+         * @return ($compress is null ? bool : $this)
+         */
+        public function compressIfAble($compress = null) {}
+
+        /**
+         * @param mixed $use
+         *
+         * @return ($use is null ? bool : $this)
+         */
+        public function includeContentLength($use = null) {}
+
+        /**
+         * @return $this
+         */
+        public function prepareForOutput(?Request $request = null) {}
+
+        /**
+         * @param mixed $name
+         * @param mixed $value
+         * @param mixed $lifetime
+         * @param mixed $secure
+         * @param mixed $httpOnly
+         * @param mixed $sameSite
+         *
+         * @return $this
+         */
+        public function setCookie($name, $value, $lifetime = 0, $secure = null, $httpOnly = true, $sameSite = null) {}
+
+        /**
+         * @param mixed $name
+         * @param mixed $value
+         * @param mixed $lifetime
+         * @param mixed $path
+         * @param mixed $domain
+         * @param mixed $secure
+         * @param mixed $httpOnly
+         * @param mixed $sameSite
+         *
+         * @return $this
+         */
+        public function setCookieRaw($name, $value = '', $lifetime = 0, $path = '/', $domain = '', $secure = false, $httpOnly = true, $sameSite = null) {}
+
+        /**
+         * @param mixed $name
+         *
+         * @return $this
+         */
+        public function removeCookie($name) {}
+    }
+}
+
+namespace League\Flysystem {
+
+    /**
+     * Flysystem 1.x, as XenForo bundles it, documents a listing as a bare array. Every entry is
+     * the adapter's own, which carries a type and a path, with the path's parts added to it;
+     * the type is the adapter's word, and the local one can answer more than file and dir. A
+     * key beyond these is one adapter's and not declared.
+     */
+    interface FilesystemInterface
+    {
+        /**
+         * @param string $directory
+         * @param bool $recursive
+         *
+         * @return list<array{type: string, path: string, dirname: string, basename: string, filename: string, extension?: string, timestamp?: int, size?: int}>
+         */
+        public function listContents($directory = '', $recursive = false);
+    }
+
+    // What \XF::fs() returns. It adds the mount each entry came from.
+    class MountManager implements FilesystemInterface
+    {
+        /**
+         * @param string $directory
+         * @param bool $recursive
+         *
+         * @return list<array{type: string, path: string, dirname: string, basename: string, filename: string, extension?: string, timestamp?: int, size?: int, filesystem: string}>
+         */
+        public function listContents($directory = '', $recursive = false) {}
+    }
 }
 
 namespace XF\Mail {
